@@ -1,0 +1,22 @@
+# Địa chỉ site lấy từ biến môi trường SITE_ADDRESS; không đặt thì mặc định ":80" (HTTP, chạy ở máy).
+# Trên VPS đặt SITE_ADDRESS=ten-mien-cua-clb.vn → Caddy tự xin + tự gia hạn chứng chỉ HTTPS.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# /api/... → backend (tên service trong compose, cổng bên trong container)
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	# Mọi đường dẫn còn lại → file của React
+	handle {
+		root * /srv
+		# SPA: /app/events không phải file thật → trả index.html để React Router tự vẽ trang
+		try_files {path} /index.html
+		file_server
+
+		# File trong /assets có mã hash trong tên → cache lâu được; index.html thì không
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+	}
+}

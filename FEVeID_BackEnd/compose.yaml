@@ -28,5 +28,13 @@ services:
               condition: service_healthy   # chờ pg_isready báo OK rồi mới chạy backend
       ports:
             - "8080:8080"
+  web:
+    build: ../FEVeID_FrontEnd
+    container_name: feveid-web
+    profiles: [ "app" ]
+    depends_on:
+      - backend
+    ports:
+      - "8088:80"
 volumes:
   feveid-pgdata:
