@@ -1,0 +1,52 @@
+# Chạy trên VPS (ở gốc repo): docker compose -f compose.prod.yaml up -d --build
+# Biến môi trường lấy từ file .env ở gốc repo trên server (không commit).
+name: feveid
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: FEVeID
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d FEVeID"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # KHÔNG có ports: Postgres chỉ nằm trong mạng nội bộ của compose
+
+  backend:
+    build: ./FEVeID_BackEnd
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/FEVeID
+    mem_limit: 1g        # JVM lấy 75% của 1g; chừa RAM cho Postgres và Caddy
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # KHÔNG có ports: chỉ Caddy gọi được backend
+
+  web:
+    build: ./FEVeID_FrontEnd
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports:
+      - "80:80"          # HTTP (Caddy tự chuyển sang HTTPS + dùng để xin chứng chỉ)
+      - "443:443"        # HTTPS
+      - "443:443/udp"    # HTTP/3
+    volumes:
+      - caddy_data:/data       # chứng chỉ HTTPS; mất volume này là phải xin lại
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
