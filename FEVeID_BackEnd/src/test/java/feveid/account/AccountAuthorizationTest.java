@@ -19,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -88,6 +89,19 @@ class AccountAuthorizationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                         .content(NEW_ACCOUNT_JSON))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void president_cannotRegisterAccount() throws Exception {
+        // Chỉ HR quản lý tài khoản; BCN không tự tạo được tài khoản (kể cả tài khoản HR/PRESIDENT)
+        mockMvc.perform(post("/api/accounts/register")
+                        .header("Authorization", "Bearer " + presidentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "new@feveid.test", "password": "Secret123", "fullName": "Nguyen Van A", "role": "HR"}
+                                """))
+                .andExpect(status().isForbidden());
+        assertThat(accountRepository.existsByEmail("new@feveid.test")).isFalse();
     }
 
     @Test

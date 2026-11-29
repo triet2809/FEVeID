@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -109,7 +110,7 @@ class AccountRegistrationTest {
     void register_memberSaveFails_accountIsRolledBack() throws Exception {
         //Gọi thẳng qua service -> không gọi qua @Valid của controller -> fullName 101 kí tự lọt vào được
         CreateAccountRequest request = new CreateAccountRequest(
-                "rollback@feveid.test", "Secret123", "A".repeat(101), null);
+                "rollback@feveid.test", "Secret123", "A".repeat(101), null, null);
         assertThrows(Exception.class, () -> accountService.createAccount(request));
         // Lưu member lỗi, account cũng phải bị rollback
         assertThat(accountRepository.existsByEmail("rollback@feveid.test")).isFalse();
@@ -132,6 +133,62 @@ class AccountRegistrationTest {
 
         Member member = memberRepository.findByAccountId(accountId).orElseThrow();
         assertThat(member.getStudentCode()).isNull();
+    }
+
+    @Test
+    void register_withoutRole_createsMember() throws Exception {
+        register("""
+                {"email": "a@feveid.test", "password": "Secret123", "fullName": "Nguyen Van A"}
+                """)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.accountRole").value("MEMBER"));
+    }
+
+    @Test
+    void register_presidentRole_canLoginAndCreateDepartment() throws Exception {
+        // Trước đây HR chỉ tạo được MEMBER → production không có PRESIDENT nào → không ai tạo được ban
+        register("""
+                {"email": "bcn@feveid.test", "password": "Secret123", "fullName": "Tran Chu Nhiem", "role": "PRESIDENT"}
+                """)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.accountRole").value("PRESIDENT"));
+
+        String presidentToken = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "bcn@feveid.test", "password": "Secret123"}
+                                """))
+                .andReturn().getResponse()
+                .getCookie(AuthCookies.ACCESS_TOKEN).getValue();
+
+        mockMvc.perform(get("/api/members/me").header("Authorization", "Bearer " + presidentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("PRESIDENT"));
+        mockMvc.perform(post("/api/departments")
+                        .header("Authorization", "Bearer " + presidentToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Ban Truyền thông"}
+                                """))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void register_unknownRole_returns400() throws Exception {
+        register("""
+                {"email": "a@feveid.test", "password": "Secret123", "fullName": "Nguyen Van A", "role": "ADMIN"}
+                """)
+                .andExpect(status().isBadRequest());
+        assertThat(accountRepository.existsByEmail("a@feveid.test")).isFalse();
+    }
+
+    @Test
+    void register_passwordLongerThan72_returns400() throws Exception {
+        // BCrypt ném lỗi với mật khẩu > 72 byte; phải bị @Valid chặn thành 400 chứ không lọt xuống thành 500
+        register("""
+                {"email": "a@feveid.test", "password": "%s", "fullName": "Nguyen Van A"}
+                """.formatted("x".repeat(73)))
+                .andExpect(status().isBadRequest());
     }
 
     private org.springframework.test.web.servlet.ResultActions register(String json) throws Exception {

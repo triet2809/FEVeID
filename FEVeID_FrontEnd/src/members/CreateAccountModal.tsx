@@ -1,16 +1,25 @@
 import {
+  Alert,
   Button,
   Descriptions,
   Form,
   Input,
   Modal,
   Result,
+  Select,
   Space,
   Typography,
 } from "antd";
 import { useState } from "react";
-import type { CreateAccountRequest } from "../api/types";
+import type { AccountRole, CreateAccountRequest } from "../api/types";
+import { ROLE_LABELS } from "../auth/roles";
 import { useCreateAccount } from "./memberQueries";
+
+// Thứ tự hiện trong ô chọn: MEMBER đầu tiên vì gần như mọi tài khoản đều là thành viên thường
+const ROLE_OPTIONS = (["MEMBER", "HR", "PRESIDENT"] as const).map((role) => ({
+  value: role,
+  label: ROLE_LABELS[role],
+}));
 
 type Props = {
   open: boolean;
@@ -37,6 +46,11 @@ export function CreateAccountModal({ open, onClose }: Props) {
   // null = đang ở bước điền form; có giá trị = vừa tạo xong
   const [created, setCreated] = useState<CreateAccountRequest | null>(null);
   const create = useCreateAccount(setCreated);
+  // Mật khẩu ngẫu nhiên cho lần mở đầu tiên. useState(hàm): chỉ gọi randomPassword một lần lúc tạo component,
+  // không gọi lại mỗi lần vẽ. Các lần sau startNew() tự điền mật khẩu mới
+  const [initialPassword] = useState(randomPassword);
+  // useWatch: đọc giá trị ô "role" mỗi khi đổi, để hiện cảnh báo khi chọn role có quyền quản trị
+  const role = Form.useWatch("role", form);
 
   // Xóa form + điền sẵn một mật khẩu ngẫu nhiên MỚI (mỗi tài khoản một mật khẩu khác nhau).
   // Form luôn nằm trong hộp thoại (bước 2 chỉ ẩn đi) nên lúc nào gọi cũng được
@@ -56,12 +70,6 @@ export function CreateAccountModal({ open, onClose }: Props) {
       title="Tạo tài khoản thành viên"
       open={open}
       onCancel={close}
-      // Mở hộp thoại lần đầu: form còn trống → điền mật khẩu ngẫu nhiên
-      afterOpenChange={(opened) => {
-        if (opened && !form.getFieldValue("password")) {
-          form.setFieldValue("password", randomPassword());
-        }
-      }}
       // Hai bước có nút khác nhau nên tự vẽ footer
       footer={
         created
@@ -101,6 +109,9 @@ export function CreateAccountModal({ open, onClose }: Props) {
               <Descriptions.Item label="Email">
                 <Typography.Text copyable>{created.email}</Typography.Text>
               </Descriptions.Item>
+              <Descriptions.Item label="Vai trò">
+                {ROLE_LABELS[created.role ?? "MEMBER"]}
+              </Descriptions.Item>
               <Descriptions.Item label="Mật khẩu">
                 <Typography.Text copyable code>
                   {created.password}
@@ -117,6 +128,11 @@ export function CreateAccountModal({ open, onClose }: Props) {
         form={form}
         layout="vertical"
         hidden={created !== null}
+        // Giá trị lúc mở form lần đầu; resetFields() cũng trả ô role về MEMBER
+        initialValues={{
+          role: "MEMBER" satisfies AccountRole,
+          password: initialPassword,
+        }}
         onFinish={(values) => create.mutate(values)}
       >
         <Form.Item
@@ -148,6 +164,26 @@ export function CreateAccountModal({ open, onClose }: Props) {
         >
           <Input placeholder="vd: SE180001" />
         </Form.Item>
+        <Form.Item
+          name="role"
+          label="Vai trò"
+          extra="Gần như mọi tài khoản đều là Thành viên"
+        >
+          <Select options={ROLE_OPTIONS} />
+        </Form.Item>
+        {/* Role toàn CLB đổi lại sau chưa có giao diện → nhắc HR kiểm tra kỹ trước khi tạo */}
+        {role !== undefined && role !== "MEMBER" && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 24 }}
+            title={
+              role === "HR"
+                ? "HR quản lý toàn bộ thành viên, tài khoản và điểm."
+                : "Ban Chủ nhiệm quản lý sự kiện, các ban và xem mọi thành viên."
+            }
+          />
+        )}
         {/* Form.Item ngoài chỉ để hiện nhãn + lỗi; Form.Item noStyle bên trong mới giữ giá trị "password".
             Phải tách như vậy vì Space.Compact (ô nhập + nút) không phải một ô nhập */}
         <Form.Item
