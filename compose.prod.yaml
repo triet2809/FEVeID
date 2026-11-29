@@ -1,11 +1,20 @@
 # Chạy trên VPS (ở gốc repo): docker compose -f compose.prod.yaml up -d --build
+# Chạy trên Mac mini qua Cloudflare Tunnel: thêm -f compose.tunnel.yaml (xem file đó)
 # Biến môi trường lấy từ file .env ở gốc repo trên server (không commit).
 name: feveid
+
+# ← MỚI: mỗi container giữ tối đa 3 file log x 10 MB, cũ thì tự xóa (mặc định Docker giữ log vô hạn)
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   postgres:
     image: postgres:17
     restart: unless-stopped
+    logging: *default-logging   # ← MỚI
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -22,6 +31,7 @@ services:
   backend:
     build: ./FEVeID_BackEnd
     restart: unless-stopped
+    logging: *default-logging   # ← MỚI
     env_file: .env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/FEVeID
@@ -34,6 +44,7 @@ services:
   web:
     build: ./FEVeID_FrontEnd
     restart: unless-stopped
+    logging: *default-logging   # ← MỚI
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
     ports:
