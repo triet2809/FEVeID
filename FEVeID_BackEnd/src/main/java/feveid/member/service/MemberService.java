@@ -1,5 +1,6 @@
 package feveid.member.service;
 
+import feveid.member.dto.ChangeMemberRoleRequest;
 import feveid.member.dto.ChangeMemberStatusRequest;
 import feveid.member.dto.MemberResponse;
 import feveid.member.dto.UpdateMyProfileRequest;
@@ -17,4 +18,7 @@ public interface MemberService {
     MemberResponse getMemberById(Long id);
 
     MemberResponse changeStatus(Long id, ChangeMemberStatusRequest request);
+
+    // actorEmail = HR đang thao tác (lấy từ JWT), để chặn tự đổi vai trò của chính mình
+    MemberResponse changeRole(Long id, ChangeMemberRoleRequest request, String actorEmail);
 }

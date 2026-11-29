@@ -1,6 +1,7 @@
 import { api } from "../api/client";
 import type {
   AccountResponse,
+  ChangeMemberRoleRequest,
   ChangeMemberStatusRequest,
   CreateAccountRequest,
   MemberResponse,
@@ -26,4 +27,12 @@ export function changeMemberStatus(
   request: ChangeMemberStatusRequest,
 ): Promise<MemberResponse> {
   return api.patch<MemberResponse>(`/api/members/${memberId}/status`, request);
+}
+
+// Chỉ HR. Đổi role toàn CLB (vd bầu Ban Chủ nhiệm mới). Backend chặn tự đổi của mình và giữ ít nhất một HR
+export function changeMemberRole(
+  memberId: number,
+  request: ChangeMemberRoleRequest,
+): Promise<MemberResponse> {
+  return api.patch<MemberResponse>(`/api/members/${memberId}/role`, request);
 }

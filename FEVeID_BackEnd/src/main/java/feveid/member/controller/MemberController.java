@@ -1,5 +1,6 @@
 package feveid.member.controller;
 
+import feveid.member.dto.ChangeMemberRoleRequest;
 import feveid.member.dto.ChangeMemberStatusRequest;
 import feveid.member.dto.MemberResponse;
 import feveid.member.dto.UpdateMyProfileRequest;
@@ -55,6 +56,16 @@ public class MemberController {
     description = "CTV/ACTIVE/INACTIVE/DISQUALIFIED theo luật chuyển trạng thái")
     public ResponseEntity<MemberResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeMemberStatusRequest request) {
         return ResponseEntity.ok(memberService.changeStatus(id, request));
+    }
+
+    @PatchMapping("/{id}/role")
+    @PreAuthorize("hasRole('HR')")
+    @Operation(summary = "Đổi vai trò toàn CLB",
+            description = "MEMBER/HR/PRESIDENT (vd bầu Ban Chủ nhiệm mới mỗi năm). Không tự đổi của mình; CLB luôn còn ít nhất một HR")
+    public ResponseEntity<MemberResponse> changeRole(@PathVariable Long id,
+                                                     @Valid @RequestBody ChangeMemberRoleRequest request,
+                                                     Authentication authentication) {
+        return ResponseEntity.ok(memberService.changeRole(id, request, authentication.getName()));
     }
 
 }
