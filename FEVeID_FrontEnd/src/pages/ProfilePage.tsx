@@ -1,5 +1,6 @@
-import { Descriptions, Typography } from "antd";
+import { Descriptions, Flex, Typography } from "antd";
 import type { MemberResponse } from "../api/types";
+import { ChangePasswordForm } from "../auth/ChangePasswordForm";
 import { ROLE_LABELS } from "../auth/roles";
 import { useCurrentUser } from "../auth/useMe";
 
@@ -16,8 +17,10 @@ export function ProfilePage() {
   const me = useCurrentUser();
 
   return (
-    <>
-      <Typography.Title level={3}>Hồ sơ của tôi</Typography.Title>
+    <Flex vertical gap={24}>
+      <Typography.Title level={3} style={{ margin: 0 }}>
+        Hồ sơ của tôi
+      </Typography.Title>
       <Descriptions bordered column={1}>
         <Descriptions.Item label="Họ tên">{me.fullName}</Descriptions.Item>
         <Descriptions.Item label="Email">{me.email}</Descriptions.Item>
@@ -28,6 +31,7 @@ export function ProfilePage() {
         <Descriptions.Item label="Trạng thái">{STATUS_LABELS[me.memberStatus]}</Descriptions.Item>
         <Descriptions.Item label="Ngày tham gia">{me.joinedAt}</Descriptions.Item>
       </Descriptions>
-    </>
+      <ChangePasswordForm />
+    </Flex>
   );
 }
