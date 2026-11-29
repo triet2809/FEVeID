@@ -1087,6 +1087,11 @@ export interface components {
             password: string;
             fullName: string;
             studentCode?: string;
+            /**
+             * @description Role toàn CLB; bỏ trống = MEMBER
+             * @enum {string}
+             */
+            role?: "PRESIDENT" | "HR" | "MEMBER";
         };
         AccountResponse: {
             /** Format: int64 */

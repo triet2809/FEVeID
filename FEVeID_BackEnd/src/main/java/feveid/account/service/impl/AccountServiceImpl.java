@@ -43,6 +43,7 @@ public class AccountServiceImpl implements AccountService {
                 .email(request.email())
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .accountStatus(AccountStatus.ACTIVE)
+                .role(request.role())
                 .build());
 
         memberRepository.save(Member.builder()
