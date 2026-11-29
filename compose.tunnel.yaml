@@ -1,0 +1,23 @@
+# Chạy trên Mac mini (gốc repo), ghép với compose.prod.yaml:
+#   docker compose -f compose.prod.yaml -f compose.tunnel.yaml up -d --build
+# Cloudflare Tunnel lo HTTPS và đưa request vào; Mac không mở cổng nào ra ngoài.
+# Biến TUNNEL_TOKEN đặt trong .env ở gốc repo (không commit).
+services:
+  web:
+    environment:
+      SITE_ADDRESS: ":80"   # Caddy chỉ phục vụ HTTP trong mạng Docker; HTTPS do Cloudflare lo
+    ports: !reset []        # xóa 80/443 mà compose.prod.yaml đã khai báo
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      - web
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
