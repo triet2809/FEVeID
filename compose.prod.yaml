@@ -3,7 +3,7 @@
 # Biến môi trường lấy từ file .env ở gốc repo trên server (không commit).
 name: feveid
 
-# ← MỚI: mỗi container giữ tối đa 3 file log x 10 MB, cũ thì tự xóa (mặc định Docker giữ log vô hạn)
+# mỗi container giữ tối đa 3 file log x 10 MB, cũ thì tự xóa (mặc định Docker giữ log vô hạn)
 x-logging: &default-logging
   driver: json-file
   options:
@@ -14,7 +14,7 @@ services:
   postgres:
     image: postgres:17
     restart: unless-stopped
-    logging: *default-logging   # ← MỚI
+    logging: *default-logging
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -31,7 +31,7 @@ services:
   backend:
     build: ./FEVeID_BackEnd
     restart: unless-stopped
-    logging: *default-logging   # ← MỚI
+    logging: *default-logging
     env_file: .env
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/FEVeID
@@ -44,7 +44,7 @@ services:
   web:
     build: ./FEVeID_FrontEnd
     restart: unless-stopped
-    logging: *default-logging   # ← MỚI
+    logging: *default-logging
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
     ports:
