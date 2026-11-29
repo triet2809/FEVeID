@@ -526,6 +526,26 @@ export interface paths {
         patch: operations["changeStatus"];
         trace?: never;
     };
+    "/api/members/{id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Đổi vai trò toàn CLB
+         * @description MEMBER/HR/PRESIDENT (vd bầu Ban Chủ nhiệm mới mỗi năm). Không tự đổi của mình; CLB luôn còn ít nhất một HR
+         */
+        patch: operations["changeRole"];
+        trace?: never;
+    };
     "/api/members/me": {
         parameters: {
             query?: never;
@@ -1123,6 +1143,10 @@ export interface components {
             role: "PRESIDENT" | "HR" | "MEMBER";
             /** Format: date */
             joinedAt: string;
+        };
+        ChangeMemberRoleRequest: {
+            /** @enum {string} */
+            role: "PRESIDENT" | "HR" | "MEMBER";
         };
         UpdateMyProfileRequest: {
             phone?: string;
@@ -2024,6 +2048,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangeMemberStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MemberResponse"];
+                };
+            };
+        };
+    };
+    changeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeMemberRoleRequest"];
             };
         };
         responses: {

@@ -1,9 +1,13 @@
 package feveid.member.service.impl;
 
+import feveid.account.entity.Account;
+import feveid.account.enums.AccountRole;
 import feveid.account.enums.AccountStatus;
+import feveid.account.repository.AccountRepository;
 import feveid.common.exception.ConflictException;
 import feveid.common.exception.NotFoundException;
 import feveid.department.repository.DepartmentMembershipRepository;
+import feveid.member.dto.ChangeMemberRoleRequest;
 import feveid.member.dto.ChangeMemberStatusRequest;
 import feveid.member.dto.MemberResponse;
 import feveid.member.dto.UpdateMyProfileRequest;
@@ -23,6 +27,7 @@ import java.util.List;
 public class MemberServiceImpl implements MemberService {
     private final MemberRepository memberRepository;
     private final DepartmentMembershipRepository membershipRepository;
+    private final AccountRepository accountRepository;
 
 
     @Override
@@ -88,6 +93,36 @@ public class MemberServiceImpl implements MemberService {
                     .ifPresent(m -> m.setEndDate(LocalDate.now()));
         }
         //Không cần save(): member và account đều đang được quản lý trong transaction (dirty checking)
+        return MemberResponse.from(member);
+    }
+
+    @Override
+    @Transactional
+    public MemberResponse changeRole(Long id, ChangeMemberRoleRequest request, String actorEmail) {
+        Member member = findById(id);
+        Account account = member.getAccount();
+        AccountRole target = request.role();
+
+        // Tự gỡ quyền HR của mình thì không ai trả lại được → đổi vai trò luôn do một HR KHÁC làm
+        if (account.getEmail().equals(actorEmail)) {
+            throw new ConflictException("Không thể tự đổi vai trò của chính mình");
+        }
+        if (member.getMemberStatus() == MemberStatus.DISQUALIFIED) {
+            throw new ConflictException("Thành viên đã bị loại, không đổi vai trò được");
+        }
+        if (account.getRole() == target) {
+            return MemberResponse.from(member); // đã đúng vai trò → không làm gì
+        }
+        if (account.getRole() == AccountRole.HR) {
+            // Khóa mọi dòng HR rồi mới đếm. HR A gỡ quyền B đúng lúc B gỡ quyền A: transaction đến sau phải chờ,
+            // rồi thấy người kia đã không còn là HR → còn 1 HR → bị từ chối. Không khóa thì cả hai cùng đếm thấy 2 → mất hết HR
+            List<Account> activeHrs = accountRepository.findActiveByRoleForUpdate(AccountRole.HR);
+            if (activeHrs.size() <= 1) {
+                throw new ConflictException("CLB phải còn ít nhất một HR");
+            }
+        }
+        // Có hiệu lực ngay ở request kế tiếp: JwtAuthenticationFilter đọc lại role từ DB mỗi request
+        account.setRole(target);
         return MemberResponse.from(member);
     }
 

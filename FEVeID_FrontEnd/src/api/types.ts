@@ -14,6 +14,7 @@ export type ChangePasswordRequest = Schemas["ChangePasswordRequest"];
 export type CreateAccountRequest = Schemas["CreateAccountRequest"];
 export type AccountResponse = Schemas["AccountResponse"];
 export type ChangeMemberStatusRequest = Schemas["ChangeMemberStatusRequest"];
+export type ChangeMemberRoleRequest = Schemas["ChangeMemberRoleRequest"];
 
 export type EventResponse = Schemas["EventResponse"];
 export type EventRequest = Schemas["EventRequest"];
