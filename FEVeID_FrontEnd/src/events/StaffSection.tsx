@@ -9,11 +9,8 @@ import type {
   StaffRole,
 } from "../api/types";
 import { STAFF_ROLE_LABELS } from "./eventLabels";
-import {
-  useEventStaff,
-  useMembers,
-  useReplaceEventStaff,
-} from "./eventQueries";
+import { useMembers } from "../members/memberQueries";
+import { useEventStaff, useReplaceEventStaff } from "./eventQueries";
 
 const ROLE_OPTIONS = (["ORGANIZER", "SUPPORTER"] as const).map((role) => ({
   value: role,

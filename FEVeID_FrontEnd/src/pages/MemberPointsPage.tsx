@@ -2,7 +2,7 @@ import { Alert, Button, Flex, Select, Spin, Typography } from "antd";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { errorMessage } from "../api/client";
-import { useMembers } from "../events/eventQueries";
+import { useMembers } from "../members/memberQueries";
 import { AdjustPointsModal } from "../points/AdjustPointsModal";
 import { PointHistoryTable } from "../points/PointHistoryTable";
 import { PointSummaryCards } from "../points/PointSummaryCards";

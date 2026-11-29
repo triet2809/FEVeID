@@ -5,7 +5,6 @@ import type {
   EventStaffResponse,
   FinalizationResponse,
   FinalizeEventRequest,
-  MemberResponse,
   PhaseRequest,
   StaffAssignmentRequest,
 } from "../api/types";
@@ -69,11 +68,6 @@ export function uploadBanner(id: number, file: File): Promise<EventResponse> {
 
 export function deleteBanner(id: number): Promise<EventResponse> {
   return api.delete<EventResponse>(`/api/events/${id}/banner`);
-}
-
-// Để chọn người phụ trách. GET /api/members cũng chỉ HR/BCN gọi được, trùng quyền với trang sự kiện
-export function fetchMembers(): Promise<MemberResponse[]> {
-  return api.get<MemberResponse[]>("/api/members");
 }
 
 // ---------- Team sự kiện (EventStaffController) ----------

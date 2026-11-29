@@ -6,7 +6,13 @@ type Schemas = components["schemas"];
 
 export type MemberResponse = Schemas["MemberResponse"];
 export type AccountRole = MemberResponse["role"]; // "PRESIDENT" | "HR" | "MEMBER"
+export type MemberStatus = MemberResponse["memberStatus"]; // CTV | ACTIVE | INACTIVE | DISQUALIFIED
 export type LoginRequest = Schemas["LoginRequest"];
+
+// Quản lý thành viên (HR tạo tài khoản, đổi trạng thái)
+export type CreateAccountRequest = Schemas["CreateAccountRequest"];
+export type AccountResponse = Schemas["AccountResponse"];
+export type ChangeMemberStatusRequest = Schemas["ChangeMemberStatusRequest"];
 
 export type EventResponse = Schemas["EventResponse"];
 export type EventRequest = Schemas["EventRequest"];
