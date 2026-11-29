@@ -2,6 +2,7 @@ package feveid.account.controller;
 
 
 import feveid.account.dto.AccountResponse;
+import feveid.account.dto.ChangePasswordRequest;
 import feveid.account.dto.CreateAccountRequest;
 import feveid.account.service.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,5 +48,14 @@ public class AccountController {
     public ResponseEntity<List<AccountResponse>> getAllAccounts() {
         List <AccountResponse> response = accountService.getAllAccounts();
         return ResponseEntity.ok(response);
+    }
+    @PutMapping("/me/password")
+    @Operation(summary = "Đổi mật khẩu của chính mình",
+            description = "Thành công → 204. Sai mật khẩu hiện tại → 400 (không phải 401, để frontend không đá về trang đăng nhập)")
+    public ResponseEntity<Void> changeMyPassword(@Valid @RequestBody ChangePasswordRequest request,
+                                                 Authentication authentication) {
+        // authentication.getName() = email lấy từ JWT; không nhận email/id từ body để không ai đổi được mật khẩu người khác
+        accountService.changePassword(authentication.getName(), request);
+        return ResponseEntity.noContent().build();
     }
 }
