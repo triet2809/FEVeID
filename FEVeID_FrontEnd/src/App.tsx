@@ -12,6 +12,7 @@ import { EventDetailPage } from "./pages/events/EventDetailPage";
 import { EventListPage } from "./pages/events/EventListPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MemberListPage } from "./pages/members/MemberListPage";
 import { MemberPointsPage } from "./pages/MemberPointsPage";
 import { MyEventsPage } from "./pages/MyEventsPage";
 import { MyPointsPage } from "./pages/MyPointsPage";
@@ -48,10 +49,7 @@ export default function App() {
 
           {/* Chỉ HR và Ban Chủ nhiệm */}
           <Route element={<RequireRole roles={ROLE_GROUPS.memberManagers} />}>
-            <Route
-              path="members"
-              element={<PlaceholderPage title="Quản lý thành viên" />}
-            />
+            <Route path="members" element={<MemberListPage />} />
             <Route path="terms" element={<PlaceholderPage title="Kỳ học" />} />
             <Route path="member-points" element={<MemberPointsPage />} />
           </Route>

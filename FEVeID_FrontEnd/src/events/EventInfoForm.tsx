@@ -12,7 +12,7 @@ import type { Dayjs } from "dayjs";
 import type { EventRequest, EventResponse } from "../api/types";
 import { toIso, toPickerValue } from "../lib/time";
 import { VISIBILITY_LABELS } from "./eventLabels";
-import { useMembers } from "./eventQueries";
+import { useMembers } from "../members/memberQueries";
 
 // Giá trị bên trong form (khác EventRequest gửi lên): giờ là Dayjs để DatePicker dùng,
 // 2 giờ mở/đóng đăng ký gộp thành 1 ô chọn khoảng → tự đảm bảo "nhập cả hai hoặc bỏ trống cả hai"

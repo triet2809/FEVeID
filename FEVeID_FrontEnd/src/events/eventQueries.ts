@@ -16,7 +16,6 @@ import {
   fetchEventStaff,
   fetchEvents,
   fetchFinalization,
-  fetchMembers,
   finalizeEvent,
   replaceEventStaff,
 } from "./eventApi";
@@ -34,10 +33,6 @@ export function useEvents() {
 
 export function useEvent(id: number) {
   return useQuery({ queryKey: eventKey(id), queryFn: () => fetchEvent(id) });
-}
-
-export function useMembers() {
-  return useQuery({ queryKey: ["members"], queryFn: fetchMembers });
 }
 
 // Mọi thao tác sửa một sự kiện (lưu thông tin, lưu lịch, công bố, hủy, upload ảnh...) đều trả về EventResponse mới.
