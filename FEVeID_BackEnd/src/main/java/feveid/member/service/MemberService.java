@@ -17,8 +17,9 @@ public interface MemberService {
 
     MemberResponse getMemberById(Long id);
 
-    MemberResponse changeStatus(Long id, ChangeMemberStatusRequest request);
+    // actorEmail = HR đang thao tác (lấy từ JWT), ghi vào lịch sử Personal Journey
+    MemberResponse changeStatus(Long id, ChangeMemberStatusRequest request, String actorEmail);
 
-    // actorEmail = HR đang thao tác (lấy từ JWT), để chặn tự đổi vai trò của chính mình
+    // actorEmail = HR đang thao tác (lấy từ JWT), để chặn tự đổi vai trò của chính mình + ghi lịch sử
     MemberResponse changeRole(Long id, ChangeMemberRoleRequest request, String actorEmail);
 }

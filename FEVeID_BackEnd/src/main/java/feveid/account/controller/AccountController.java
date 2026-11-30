@@ -31,8 +31,9 @@ public class AccountController {
     @PostMapping("/register")
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Đăng ký tài khoản mới", description = "Tạo một tài khoản mới theo role mặc định là MEMBER")
-    public ResponseEntity<AccountResponse> createAccount(@Valid @RequestBody CreateAccountRequest request) {
-        AccountResponse response = accountService.createAccount(request);
+    public ResponseEntity<AccountResponse> createAccount(@Valid @RequestBody CreateAccountRequest request,
+                                                         Authentication authentication) {
+        AccountResponse response = accountService.createAccount(request, authentication.getName());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
     @GetMapping("/{id}")

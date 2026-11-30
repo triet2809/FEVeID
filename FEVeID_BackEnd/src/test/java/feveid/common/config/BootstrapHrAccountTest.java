@@ -5,6 +5,7 @@ import feveid.account.entity.Account;
 import feveid.account.enums.AccountRole;
 import feveid.account.repository.AccountRepository;
 import feveid.member.repository.MemberRepository;
+import feveid.member.service.MemberHistory;
 import feveid.support.DatabaseCleaner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,8 @@ class BootstrapHrAccountTest {
     MemberRepository memberRepository;
     @Autowired
     PasswordEncoder passwordEncoder;
+    @Autowired
+    MemberHistory memberHistory;
 
     @BeforeEach
     void cleanDatabase() {
@@ -42,7 +45,7 @@ class BootstrapHrAccountTest {
 
     // Tạo runner bằng tay để tự chọn email/mật khẩu cho từng test
     private BootstrapHrAccount runner(String email, String password) {
-        return new BootstrapHrAccount(accountRepository, memberRepository, passwordEncoder, email, password);
+        return new BootstrapHrAccount(accountRepository, memberRepository, passwordEncoder, memberHistory, email, password);
     }
 
     @Test
@@ -55,6 +58,10 @@ class BootstrapHrAccountTest {
         assertThat(hr.getRole()).isEqualTo(AccountRole.HR);
         assertThat(passwordEncoder.matches(PASSWORD, hr.getPasswordHash())).isTrue();
         assertThat(memberRepository.count()).isEqualTo(1);
+        // Mốc đầu của Personal Journey (Bài 16.1): vai trò HR + trạng thái CTV, người tạo = hệ thống (null)
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT type || ':' || to_value FROM member_changes WHERE from_value IS NULL AND changed_by_member_id IS NULL",
+                String.class)).containsExactlyInAnyOrder("ROLE:HR", "STATUS:CTV");
     }
 
     @Test

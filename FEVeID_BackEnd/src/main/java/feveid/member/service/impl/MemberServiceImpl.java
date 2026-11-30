@@ -14,6 +14,7 @@ import feveid.member.dto.UpdateMyProfileRequest;
 import feveid.member.entity.Member;
 import feveid.member.enums.MemberStatus;
 import feveid.member.repository.MemberRepository;
+import feveid.member.service.MemberHistory;
 import feveid.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class MemberServiceImpl implements MemberService {
     private final MemberRepository memberRepository;
     private final DepartmentMembershipRepository membershipRepository;
     private final AccountRepository accountRepository;
+    private final MemberHistory memberHistory;
 
 
     @Override
@@ -76,7 +78,7 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     @Transactional
-    public MemberResponse changeStatus (Long id, ChangeMemberStatusRequest request){
+    public MemberResponse changeStatus (Long id, ChangeMemberStatusRequest request, String actorEmail){
     Member member = findById(id);
     MemberStatus current = member.getMemberStatus();
     MemberStatus target = request.status();
@@ -85,6 +87,8 @@ public class MemberServiceImpl implements MemberService {
         throw new ConflictException("Không thể chuyển trạng thái từ %s sang %s".formatted(current,target));
     }
     member.setMemberStatus(target);
+    // Ô member_status bị ghi đè → ghi thêm 1 dòng lịch sử để Personal Journey còn biết trạng thái cũ
+    memberHistory.recordStatus(member, current, target, findByEmail(actorEmail));
     // Disqualify = rời CLB -> Khóa đăng nhập luôn (login chặn DISABLE)
         if (target == MemberStatus.DISQUALIFIED){
             member.getAccount().setAccountStatus(AccountStatus.DISABLED);
@@ -122,7 +126,9 @@ public class MemberServiceImpl implements MemberService {
             }
         }
         // Có hiệu lực ngay ở request kế tiếp: JwtAuthenticationFilter đọc lại role từ DB mỗi request
+        AccountRole previous = account.getRole();
         account.setRole(target);
+        memberHistory.recordRole(member, previous, target, findByEmail(actorEmail));
         return MemberResponse.from(member);
     }
 

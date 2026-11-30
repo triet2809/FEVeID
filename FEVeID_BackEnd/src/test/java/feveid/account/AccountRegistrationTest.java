@@ -111,7 +111,7 @@ class AccountRegistrationTest {
         //Gọi thẳng qua service -> không gọi qua @Valid của controller -> fullName 101 kí tự lọt vào được
         CreateAccountRequest request = new CreateAccountRequest(
                 "rollback@feveid.test", "Secret123", "A".repeat(101), null, null);
-        assertThrows(Exception.class, () -> accountService.createAccount(request));
+        assertThrows(Exception.class, () -> accountService.createAccount(request, "hr@feveid.test"));
         // Lưu member lỗi, account cũng phải bị rollback
         assertThat(accountRepository.existsByEmail("rollback@feveid.test")).isFalse();
     }
