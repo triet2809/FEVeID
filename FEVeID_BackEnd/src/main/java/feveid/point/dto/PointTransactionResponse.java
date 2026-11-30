@@ -15,6 +15,9 @@ public record PointTransactionResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) PointTransactionType type,
         Long eventId,
         String eventName,
+        // Có giá trị với REDEEM / REFUND: đổi / hoàn món quà nào
+        Long redemptionId,
+        String rewardName,
         String reason,
         // null = hệ thống tự ghi
         String createdByName,
@@ -29,6 +32,8 @@ public record PointTransactionResponse(
                 t.getType(),
                 t.getEvent() == null ? null : t.getEvent().getId(),
                 t.getEvent() == null ? null : t.getEvent().getName(),
+                t.getRedemption() == null ? null : t.getRedemption().getId(),
+                t.getRedemption() == null ? null : t.getRedemption().getReward().getName(),
                 t.getReason(),
                 t.getCreatedBy() == null ? null : t.getCreatedBy().getFullName(),
                 t.getCreatedAt()

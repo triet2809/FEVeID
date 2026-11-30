@@ -141,6 +141,7 @@ class ShopTest extends ApiTestSupport {
                 .reward(reward)
                 .member(member)
                 .status(status)
+                .pointsSpent(reward.getPointCost())
                 .deliveredAt(status == RedemptionStatus.DELIVERED ? now : null)
                 .cancelledAt(status == RedemptionStatus.CANCELLED ? now : null)
                 .build());
