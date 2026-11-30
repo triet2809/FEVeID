@@ -966,6 +966,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/members/{memberId}/journey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hành trình của một thành viên */
+        get: operations["getMemberJourney"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/members/{id}": {
         parameters: {
             query?: never;
@@ -975,6 +992,26 @@ export interface paths {
         };
         /** Xem hồ sơ thành viên */
         get: operations["getMemberById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journey/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hành trình của tôi
+         * @description Ngày gia nhập, lịch sử ban, vai trò/trạng thái, sự kiện đã tham gia (đã chốt) và timeline gộp
+         */
+        get: operations["getMyJourney"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1555,6 +1592,71 @@ export interface components {
             studentCode?: string;
             /** Format: int64 */
             points: number;
+        };
+        JourneyChange: {
+            /** @enum {string} */
+            type: "ROLE" | "STATUS";
+            fromValue?: string;
+            toValue: string;
+            /** Format: date-time */
+            changedAt: string;
+            changedByName?: string;
+        };
+        JourneyDepartmentStint: {
+            /** Format: int64 */
+            departmentId: number;
+            departmentName: string;
+            /** @enum {string} */
+            position: "LEADER" | "VICE_LEADER" | "MEMBER";
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate?: string;
+        };
+        JourneyEvent: {
+            /** Format: int64 */
+            eventId: number;
+            eventName: string;
+            /** @enum {string} */
+            role: "ORGANIZE" | "SUPPORT" | "ATTEND" | "ADJUSTMENT" | "REDEEM" | "REFUND";
+            /** Format: int32 */
+            points: number;
+            termName: string;
+            /** Format: date-time */
+            endedAt: string;
+        };
+        JourneyResponse: {
+            /** Format: int64 */
+            memberId: number;
+            fullName: string;
+            /** Format: date */
+            joinedAt: string;
+            /** @enum {string} */
+            role: "PRESIDENT" | "HR" | "MEMBER";
+            /** @enum {string} */
+            memberStatus: "CTV" | "ACTIVE" | "INACTIVE" | "DISQUALIFIED";
+            departments: components["schemas"]["JourneyDepartmentStint"][];
+            changes: components["schemas"]["JourneyChange"][];
+            events: components["schemas"]["JourneyEvent"][];
+            timeline: components["schemas"]["JourneyTimelineItem"][];
+        };
+        JourneyTimelineItem: {
+            /** @enum {string} */
+            kind: "JOINED" | "STATUS_CHANGED" | "ROLE_CHANGED" | "DEPARTMENT_LEFT" | "DEPARTMENT_JOINED" | "EVENT";
+            /** Format: date */
+            date: string;
+            departmentName?: string;
+            /** @enum {string} */
+            position?: "LEADER" | "VICE_LEADER" | "MEMBER";
+            fromValue?: string;
+            toValue?: string;
+            /** Format: int64 */
+            eventId?: number;
+            eventName?: string;
+            /** @enum {string} */
+            eventRole?: "ORGANIZE" | "SUPPORT" | "ATTEND" | "ADJUSTMENT" | "REDEEM" | "REFUND";
+            /** Format: int32 */
+            points?: number;
         };
         CheckInCodeResponse: {
             code: string;
@@ -2969,6 +3071,28 @@ export interface operations {
             };
         };
     };
+    getMemberJourney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["JourneyResponse"];
+                };
+            };
+        };
+    };
     getMemberById: {
         parameters: {
             query?: never;
@@ -2987,6 +3111,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MemberResponse"];
+                };
+            };
+        };
+    };
+    getMyJourney: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["JourneyResponse"];
                 };
             };
         };
