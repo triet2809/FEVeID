@@ -53,32 +53,51 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public RedemptionResponse redeem(String email, Long rewardId) {
-        // TODO 1. Khóa dòng member (Q1: chặn âm điểm khi 1 người đổi 2 món cùng lúc).
-        //    Có email chứ chưa có id: findByAccountEmail lấy id, rồi memberRepository.findByIdForUpdate(id)
-        //    Không thấy -> NotFoundException(MEMBER_NOT_FOUND)
-
-        // TODO 2. Khóa dòng reward: rewardRepository.findByIdForUpdate(rewardId)
-        //    Không thấy HOẶC đang ẩn (isHidden) -> NotFoundException(REWARD_NOT_FOUND)
-        //    Gợi ý: Optional có .filter(...) trước .orElseThrow(...)
-
-        // TODO 3. Gian hàng của kỳ chứa món quà (reward.getTerm()) đang đóng -> ConflictException(SHOP_CLOSED)
-
-        // TODO 4. Hết quà: số lượt đang chiếm (redemptionRepository.countByRewardIdAndStatusIn(...,
-        //    RedemptionStatus.ACTIVE)) >= quantity -> ConflictException(SOLD_OUT)
-
-        // TODO 5. Giới hạn mỗi người: limitPerMember khác null VÀ số lượt CỦA TÔI với món này
-        //    (countByRewardIdAndMemberIdAndStatusIn) >= limitPerMember -> ConflictException(LIMIT_REACHED)
-
-        // TODO 6. Số dư của KỲ CHỨA MÓN QUÀ (pointTransactionRepository.balanceOf(memberId, termId))
-        //    < pointCost -> ConflictException(NOT_ENOUGH_POINTS). Không dùng kỳ hiện tại!
-
-        // TODO 7. Ghi 2 thứ:
-        //    a) redemptionRepository.save(Redemption.builder()... status RESERVED, pointsSpent = giá lúc này)
-        //    b) pointTransactionRepository.save(PointTransaction.builder()... type REDEEM,
-        //       amount = -pointsSpent (số ÂM), term = kỳ của món quà, redemption = lượt vừa lưu)
-        //    return RedemptionResponse.from(lượt đổi vừa lưu);
-
-        throw new UnsupportedOperationException("TODO 15.3: redeem");
+        // 1. Khóa dòng member: 2 lần đổi của cùng 1 người (kể cả 2 món khác nhau) phải xếp hàng ở đây
+        // nếu không cả 2 cùng thấy số dư cũ -> âm điểm
+        Member me = memberRepository.findByAccountEmail(email)
+                .orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
+        Member member = memberRepository.findByIdForUpdate(me.getId())
+                .orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
+        // 2. Khóa dòng reward: 2 người tranh món cuối thì phải xếp hàng. Món ẩn = như không tồn tại đối với member
+        Reward reward = rewardRepository.findByIdForUpdate(rewardId)
+                .filter(r -> !r.isHidden())
+                .orElseThrow(() -> new NotFoundException(REWARD_NOT_FOUND));
+        Term term = reward.getTerm();
+        // 3. Chỉ đổi khi gian hàng của kỳ đó mở
+        if (!term.isShopOpen()) {
+            throw new ConflictException(SHOP_CLOSED);
+        }
+        // 4. Còn hàng (chỉ đúng vì đã khóa reward ở bước 2)
+        if (redemptionRepository.countByRewardIdAndStatusIn(reward.getId(), RedemptionStatus.ACTIVE)
+                >= reward.getQuantity()) {
+            throw new ConflictException(SOLD_OUT);
+        }
+        // 5. Giới hạn mỗi người (null = không giới hạn)
+        if (reward.getLimitPerMember() != null
+                && redemptionRepository.countByRewardIdAndMemberIdAndStatusIn(reward.getId(), member.getId(), RedemptionStatus.ACTIVE)
+                >= reward.getLimitPerMember()) {
+            throw new ConflictException(LIMIT_REACHED);
+        }
+        // 6. Đủ điểm của kỳ chứa món quà (không phải kỳ hiện tại); chỉ đúng vì đã khóa member ở bước 1
+        if (pointTransactionRepository.balanceOf(member.getId(), term.getId()) < reward.getPointCost()) {
+            throw new ConflictException(NOT_ENOUGH_POINTS);
+        }
+        // 7. Ghi: lượt đổi (chụp lại số điểm) + dòng trừ điểm trong sổ cái gắn với lượt đổi đó
+        Redemption redemption = redemptionRepository.save(Redemption.builder()
+                .reward(reward)
+                .member(member)
+                .status(RedemptionStatus.RESERVED)
+                .pointsSpent(reward.getPointCost())
+                .build());
+        pointTransactionRepository.save(PointTransaction.builder()
+                .member(member)
+                .term(term)
+                .amount(-redemption.getPointsSpent())   // số ÂM = trừ điểm
+                .type(PointTransactionType.REDEEM)
+                .redemption(redemption)
+                .build());
+        return RedemptionResponse.from(redemption);
     }
 
     // LÕI 15.3 – CHỦ DỰ ÁN TỰ VIẾT.
@@ -87,28 +106,44 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public RedemptionResponse cancel(String email, Long redemptionId) {
-        // TODO 1. Người bấm hủy: memberRepository.findByAccountEmail(email) (gọi là actor)
+        // 1. Người bấm hủy (có thể là chủ lượt đổi, hoặc HR/BCN hủy giúp)
+        Member actor = memberRepository.findByAccountEmail(email)
+                .orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
 
-        // TODO 2. Khóa dòng redemption: redemptionRepository.findByIdForUpdate(redemptionId)
-        //    Không thấy -> NotFoundException(REDEMPTION_NOT_FOUND)
+        // 2. Khóa dòng redemption: lần hủy thứ hai phải chờ, rồi thấy CANCELLED ở bước 4
+        Redemption redemption = redemptionRepository.findByIdForUpdate(redemptionId)
+                .orElseThrow(() -> new NotFoundException(REDEMPTION_NOT_FOUND));
 
-        // TODO 3. isOwner = lượt đổi này là của actor (so sánh id bằng .equals, KHÔNG dùng == với Long)
-        //    isStaff = isStaff(actor) (helper ở cuối file)
-        //    Không phải chủ và không phải HR/BCN -> NotFoundException(REDEMPTION_NOT_FOUND) (404, không phải 403)
+        // 3. Member thường chỉ thấy lượt của mình: lượt người khác trả 404 (không lộ là có tồn tại)
+        boolean isOwner = redemption.getMember().getId().equals(actor.getId());  // Long: dùng equals, không ==
+        boolean isStaff = isStaff(actor);
+        if (!isOwner && !isStaff) {
+            throw new NotFoundException(REDEMPTION_NOT_FOUND);
+        }
 
-        // TODO 4. Trạng thái khác RESERVED (đã trao / đã hủy) -> ConflictException(NOT_RESERVED)
+        // 4. Đã trao hoặc đã hủy thì thôi
+        if (redemption.getStatus() != RedemptionStatus.RESERVED) {
+            throw new ConflictException(NOT_RESERVED);
+        }
 
-        // TODO 5. Không phải HR/BCN và gian hàng của kỳ đó đã đóng -> ConflictException(SHOP_CLOSED)
+        // 5. Member tự hủy khi gian hàng còn mở; HR/BCN hủy giúp bất cứ lúc nào
+        Reward reward = redemption.getReward();
+        if (!isStaff && !reward.getTerm().isShopOpen()) {
+            throw new ConflictException(SHOP_CLOSED);
+        }
 
-        // TODO 6. Ghi:
-        //    a) setStatus(CANCELLED), setCancelledAt(clock.instant()), setCancelledBy(isOwner ? null : actor)
-        //       (entity đang được quản lý: không cần save, commit thì Hibernate tự UPDATE)
-        //    b) dòng REFUND, amount = +pointsSpent (KHÔNG phải reward.getPointCost(): HR có thể đã đổi giá),
-        //       member = CHỦ lượt đổi (không phải actor: HR hủy giúp thì điểm về cho member),
-        //       term = kỳ của món quà, redemption = lượt này
-        //    return RedemptionResponse.from(redemption);
-
-        throw new UnsupportedOperationException("TODO 15.3: cancel");
+        // 6. Ghi: đổi trạng thái (dirty checking, không cần save) + hoàn ĐÚNG số đã trừ vào kỳ của món quà
+        redemption.setStatus(RedemptionStatus.CANCELLED);
+        redemption.setCancelledAt(clock.instant());
+        redemption.setCancelledBy(isOwner ? null : actor);
+        pointTransactionRepository.save(PointTransaction.builder()
+                .member(redemption.getMember())         // chủ lượt đổi, KHÔNG phải actor
+                .term(reward.getTerm())
+                .amount(redemption.getPointsSpent())    // số DƯƠNG = hoàn điểm; không dùng reward.getPointCost()
+                .type(PointTransactionType.REFUND)
+                .redemption(redemption)
+                .build());
+        return RedemptionResponse.from(redemption);
     }
 
     @Override
