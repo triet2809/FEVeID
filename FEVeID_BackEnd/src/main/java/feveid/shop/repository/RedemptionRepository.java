@@ -22,11 +22,20 @@ public interface RedemptionRepository extends JpaRepository<Redemption, Long> {
     long countByRewardIdAndMemberIdAndStatusIn(Long rewardId, Long memberId, Collection<RedemptionStatus> statuses);
 
     // "Quà của tôi", mới nhất trước. Lấy kèm reward + kỳ trong 1 câu (tránh N+1)
-    @EntityGraph(attributePaths = {"reward", "reward.term", "cancelledBy"})
+    @EntityGraph(attributePaths = {"member", "reward", "reward.term", "deliveredBy", "cancelledBy"})
     List<Redemption> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
 
-    // Khóa đúng 1 dòng redemption khi hủy (sau này cả khi trao quà): 2 lần hủy cùng lúc phải xếp hàng,
-    // người sau thấy CANCELLED -> 409 thay vì hoàn điểm lần 2.
+    // Danh sách đăng ký nhận quà của một kỳ cho HR/BCN: gom theo món, trong món xếp theo tên người
+    // (dễ chia quà). "member.account" để lấy email khi xuất CSV
+    @EntityGraph(attributePaths = {"member", "member.account", "reward", "reward.term", "deliveredBy", "cancelledBy"})
+    List<Redemption> findByRewardTermIdOrderByRewardIdAscMemberFullNameAscIdAsc(Long termId);
+
+    @EntityGraph(attributePaths = {"member", "member.account", "reward", "reward.term", "deliveredBy", "cancelledBy"})
+    List<Redemption> findByRewardTermIdAndStatusInOrderByRewardIdAscMemberFullNameAscIdAsc(
+            Long termId, Collection<RedemptionStatus> statuses);
+
+    // Khóa đúng 1 dòng redemption khi hủy / trao quà: 2 thao tác cùng lúc trên một lượt phải xếp hàng,
+    // người sau thấy trạng thái mới -> 409 (không hoàn điểm 2 lần, không vừa trao vừa hủy).
     // Không JOIN FETCH ở đây: Postgres FOR UPDATE sẽ khóa luôn dòng của mọi bảng được JOIN (reward, member)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM Redemption r WHERE r.id = :id")
