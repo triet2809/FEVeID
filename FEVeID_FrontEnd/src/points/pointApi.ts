@@ -1,5 +1,6 @@
 import { api } from "../api/client";
 import type {
+  LeaderboardEntryResponse,
   PointAdjustmentRequest,
   PointSummaryResponse,
   PointTransactionResponse,
@@ -16,6 +17,14 @@ export function fetchMemberPoints(
   memberId: number,
 ): Promise<PointSummaryResponse> {
   return api.get<PointSummaryResponse>(`/api/members/${memberId}/points`);
+}
+
+// Chỉ HR/BCN. termId undefined = trọn đời
+export function fetchLeaderboard(
+  termId: number | undefined,
+): Promise<LeaderboardEntryResponse[]> {
+  const query = termId === undefined ? "" : `?termId=${termId}`;
+  return api.get<LeaderboardEntryResponse[]>(`/api/points/leaderboard${query}`);
 }
 
 // Chỉ HR/BCN. termId bỏ trống = kỳ hiện tại

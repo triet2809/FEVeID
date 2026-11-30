@@ -1,6 +1,7 @@
 import {
   CalendarOutlined,
   CarryOutOutlined,
+  CrownOutlined,
   DashboardOutlined,
   GiftOutlined,
   GlobalOutlined,
@@ -40,6 +41,7 @@ const MENU: MenuEntry[] = [
   { path: "/app/members", label: "Thành viên", icon: <TeamOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/terms", label: "Kỳ học", icon: <CalendarOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/member-points", label: "Điểm thành viên", icon: <TrophyOutlined />, roles: ROLE_GROUPS.memberManagers },
+  { path: "/app/leaderboard", label: "Bảng xếp hạng", icon: <CrownOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/events", label: "Sự kiện", icon: <CarryOutOutlined />, roles: ROLE_GROUPS.eventManagers },
   { path: "/app/shop-admin", label: "Quản lý shop", icon: <ShopOutlined />, roles: ROLE_GROUPS.shopManagers },
 ];

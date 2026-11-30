@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App } from "antd";
 import { errorMessage } from "../api/client";
 import type { PointAdjustmentRequest } from "../api/types";
-import { adjustPoints, fetchMemberPoints, fetchMyPoints } from "./pointApi";
+import { adjustPoints, fetchLeaderboard, fetchMemberPoints, fetchMyPoints } from "./pointApi";
 
 // ["points", "me"] và ["points", 12] cùng bắt đầu bằng "points":
 // invalidate ["points"] là làm mới cả điểm của tôi lẫn điểm của mọi thành viên đang có trong cache
@@ -21,6 +21,17 @@ export function useMemberPoints(memberId: number | undefined) {
     queryKey: memberPointsKey(memberId ?? 0),
     queryFn: () => fetchMemberPoints(memberId!),
     enabled: memberId !== undefined,
+  });
+}
+
+// ["points", "leaderboard", 3] / ["points", "leaderboard", "lifetime"]: cũng bắt đầu bằng "points"
+// → điều chỉnh điểm, chốt sự kiện (invalidate ["points"]) là bảng xếp hạng tự làm mới theo
+// enabled false = chưa đủ thông tin để gọi (vd đang chờ danh sách kỳ)
+export function useLeaderboard(termId: number | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["points", "leaderboard", termId ?? "lifetime"],
+    queryFn: () => fetchLeaderboard(termId),
+    enabled,
   });
 }
 

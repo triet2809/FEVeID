@@ -35,4 +35,42 @@ public interface PointTransactionRepository extends JpaRepository<PointTransacti
     // Điểm đã phát khi chốt một sự kiện (ORGANIZE/SUPPORT/ATTEND), kèm member để hiện tên
     @EntityGraph(attributePaths = {"member", "term"})
     List<PointTransaction> findByEventIdOrderByIdAsc(Long eventId);
+
+    // Bảng xếp hạng một kỳ (requirements 11.4): tổng điểm KIẾM ĐƯỢC trong kỳ (bỏ giao dịch shop: đổi quà nhiều
+    // không làm tụt hạng). Một câu GROUP BY cho cả CLB thay vì tính từng người. Chỉ người có tổng > 0.
+    // Cùng điểm thì xếp theo tên cho ổn định (thứ hạng bằng nhau do service tính)
+    @Query("""
+            SELECT t.member.id AS memberId, t.member.fullName AS fullName, t.member.studentCode AS studentCode,
+                   SUM(t.amount) AS points
+            FROM PointTransaction t
+            WHERE t.term.id = :termId AND t.type NOT IN :excluded
+            GROUP BY t.member.id, t.member.fullName, t.member.studentCode
+            HAVING SUM(t.amount) > 0
+            ORDER BY SUM(t.amount) DESC, t.member.fullName ASC
+            """)
+    List<LeaderboardRow> leaderboardOfTerm(@Param("termId") Long termId,
+                                           @Param("excluded") Collection<PointTransactionType> excluded);
+
+    // Như trên nhưng mọi kỳ = tổng điểm trọn đời (khớp lifetimeOf)
+    @Query("""
+            SELECT t.member.id AS memberId, t.member.fullName AS fullName, t.member.studentCode AS studentCode,
+                   SUM(t.amount) AS points
+            FROM PointTransaction t
+            WHERE t.type NOT IN :excluded
+            GROUP BY t.member.id, t.member.fullName, t.member.studentCode
+            HAVING SUM(t.amount) > 0
+            ORDER BY SUM(t.amount) DESC, t.member.fullName ASC
+            """)
+    List<LeaderboardRow> leaderboardLifetime(@Param("excluded") Collection<PointTransactionType> excluded);
+
+    // Projection: Spring Data tạo object có các getter này từ các cột "AS ..."
+    interface LeaderboardRow {
+        Long getMemberId();
+
+        String getFullName();
+
+        String getStudentCode();
+
+        long getPoints();
+    }
 }
