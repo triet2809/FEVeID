@@ -305,6 +305,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/redemptions/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đánh dấu đã trao quà
+         * @description Chỉ lượt RESERVED; không cần gian hàng còn mở. Đã trao/đã hủy -> 409
+         */
+        post: operations["deliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/redemptions/{id}/cancel": {
         parameters: {
             query?: never;
@@ -690,6 +710,46 @@ export interface paths {
          * @description member chỉ được sửa phone và avatarUrl
          */
         patch: operations["updateProfile"];
+        trace?: never;
+    };
+    "/api/terms/{termId}/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đăng ký nhận quà của một kỳ
+         * @description Gom theo món, trong món xếp theo tên. Bỏ trống status = mọi trạng thái
+         */
+        get: operations["getTermRedemptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terms/{termId}/redemptions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Xuất CSV để chuẩn bị quà
+         * @description Các lượt chờ nhận + đã trao (bỏ lượt đã hủy). Mở được bằng Excel
+         */
+        get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/terms/{id}": {
@@ -1177,6 +1237,9 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** Format: int64 */
+            memberId: number;
+            memberName: string;
+            /** Format: int64 */
             rewardId: number;
             rewardName: string;
             rewardImageUrl?: string;
@@ -1191,6 +1254,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             deliveredAt?: string;
+            deliveredByName?: string;
             /** Format: date-time */
             cancelledAt?: string;
             cancelledByName?: string;
@@ -2038,6 +2102,28 @@ export interface operations {
             };
         };
     };
+    deliver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedemptionResponse"];
+                };
+            };
+        };
+    };
     cancel_1: {
         parameters: {
             query?: never;
@@ -2570,6 +2656,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MemberResponse"];
+                };
+            };
+        };
+    };
+    getTermRedemptions: {
+        parameters: {
+            query?: {
+                status?: "RESERVED" | "DELIVERED" | "CANCELLED";
+            };
+            header?: never;
+            path: {
+                termId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedemptionResponse"][];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                termId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };
