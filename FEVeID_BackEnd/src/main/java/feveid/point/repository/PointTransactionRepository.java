@@ -32,6 +32,12 @@ public interface PointTransactionRepository extends JpaRepository<PointTransacti
     @EntityGraph(attributePaths = {"term", "event", "createdBy", "redemption.reward"})
     List<PointTransaction> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
 
+    // Personal Journey: các sự kiện một người đã tham gia (types = PointTransactionType.EVENT).
+    // Lấy kèm sự kiện + lịch giai đoạn (để biết giờ kết thúc) + kỳ trong 1 câu SELECT
+    @EntityGraph(attributePaths = {"event", "event.phases", "term"})
+    List<PointTransaction> findByMemberIdAndTypeInOrderByCreatedAtAscIdAsc(
+            Long memberId, Collection<PointTransactionType> types);
+
     // Điểm đã phát khi chốt một sự kiện (ORGANIZE/SUPPORT/ATTEND), kèm member để hiện tên
     @EntityGraph(attributePaths = {"member", "term"})
     List<PointTransaction> findByEventIdOrderByIdAsc(Long eventId);

@@ -19,4 +19,8 @@ public interface DepartmentMembershipRepository extends JpaRepository<Department
     List<DepartmentMembership> findByDepartmentIdAndEndDateIsNull(Long departmentId);
     // Ban hiện tại của người đang đăng nhập (authentication.name = email)
     Optional<DepartmentMembership> findByMemberAccountEmailAndEndDateIsNull(String email);
+
+    // Personal Journey: mọi lần ở ban (kể cả đã rời), cũ nhất trước, kèm tên ban trong 1 câu SELECT
+    @EntityGraph(attributePaths = "department")
+    List<DepartmentMembership> findByMemberIdOrderByStartDateAscIdAsc(Long memberId);
 }
