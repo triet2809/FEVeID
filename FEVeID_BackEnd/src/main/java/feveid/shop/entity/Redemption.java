@@ -37,6 +37,10 @@ public class Redemption {
     @Column(name = "status", nullable = false, length = 20)
     private RedemptionStatus status;
 
+    // Số điểm đã trừ, chụp lúc đổi (V16): hủy thì hoàn đúng số này dù HR đã đổi giá quà
+    @Column(name = "points_spent", nullable = false, updatable = false)
+    private int pointsSpent;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

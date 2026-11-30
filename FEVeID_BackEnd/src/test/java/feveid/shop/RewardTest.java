@@ -322,6 +322,7 @@ class RewardTest extends ApiTestSupport {
                 .reward(reward)
                 .member(an)
                 .status(status)
+                .pointsSpent(reward.getPointCost())
                 .deliveredAt(status == RedemptionStatus.DELIVERED ? now : null)
                 .cancelledAt(status == RedemptionStatus.CANCELLED ? now : null)
                 .build());

@@ -109,7 +109,7 @@ class PointTest extends ApiTestSupport {
         // Từ V15, dòng REDEEM phải gắn một lượt đổi quà
         Reward shirt = rewardRepository.save(Reward.builder().term(fall).name("Áo CLB").pointCost(4).quantity(5).build());
         Redemption redemption = redemptionRepository.save(Redemption.builder()
-                .reward(shirt).member(an).status(RedemptionStatus.RESERVED).build());
+                .reward(shirt).member(an).status(RedemptionStatus.RESERVED).pointsSpent(4).build());
         seed(an, fall, -4, PointTransactionType.REDEEM, redemption);
 
         asUser(get("/api/points/me"), null, anToken)

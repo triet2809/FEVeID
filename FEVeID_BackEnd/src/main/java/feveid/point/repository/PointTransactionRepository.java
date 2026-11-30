@@ -28,8 +28,8 @@ public interface PointTransactionRepository extends JpaRepository<PointTransacti
     long lifetimeOf(@Param("memberId") Long memberId,
                     @Param("excluded") Collection<PointTransactionType> excluded);
 
-    // Lịch sử, mới nhất trước. Lấy kèm kỳ, sự kiện, người ghi trong 1 câu SELECT (tránh N+1)
-    @EntityGraph(attributePaths = {"term", "event", "createdBy"})
+    // Lịch sử, mới nhất trước. Lấy kèm kỳ, sự kiện, người ghi, quà đã đổi trong 1 câu SELECT (tránh N+1)
+    @EntityGraph(attributePaths = {"term", "event", "createdBy", "redemption.reward"})
     List<PointTransaction> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
 
     // Điểm đã phát khi chốt một sự kiện (ORGANIZE/SUPPORT/ATTEND), kèm member để hiện tên

@@ -245,6 +245,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rewards/{rewardId}/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đổi 1 món quà
+         * @description Trừ điểm của kỳ chứa món quà. 404 món không tồn tại/đang ẩn; 409 gian hàng đóng, hết quà, đã đổi tối đa, không đủ điểm
+         */
+        post: operations["redeem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/registrations": {
         parameters: {
             query?: never;
@@ -279,6 +299,26 @@ export interface paths {
          * @description Chỉ hủy được khi sự kiện còn đang mở đăng ký
          */
         post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/redemptions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hủy lượt đổi quà (hoàn điểm)
+         * @description Member: lượt của mình, khi gian hàng còn mở. HR/BCN: lượt của bất kỳ ai, bất cứ lúc nào. 409 nếu đã trao hoặc đã hủy
+         */
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -729,6 +769,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/redemptions/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quà tôi đã đổi
+         * @description Mọi kỳ, mới nhất trước, gồm cả lượt đã hủy
+         */
+        get: operations["getMyRedemptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/events": {
         parameters: {
             query?: never;
@@ -1113,6 +1173,28 @@ export interface components {
             endDate: string;
             shopOpen: boolean;
         };
+        RedemptionResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            rewardId: number;
+            rewardName: string;
+            rewardImageUrl?: string;
+            /** Format: int64 */
+            termId: number;
+            termName: string;
+            /** Format: int32 */
+            pointsSpent: number;
+            /** @enum {string} */
+            status: "RESERVED" | "DELIVERED" | "CANCELLED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deliveredAt?: string;
+            /** Format: date-time */
+            cancelledAt?: string;
+            cancelledByName?: string;
+        };
         RegistrationRequest: {
             /** Format: int64 */
             eventId: number;
@@ -1158,6 +1240,9 @@ export interface components {
             /** Format: int64 */
             eventId?: number;
             eventName?: string;
+            /** Format: int64 */
+            redemptionId?: number;
+            rewardName?: string;
             reason?: string;
             createdByName?: string;
             /** Format: date-time */
@@ -1885,6 +1970,28 @@ export interface operations {
             };
         };
     };
+    redeem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rewardId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedemptionResponse"];
+                };
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -1927,6 +2034,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RegistrationResponse"];
+                };
+            };
+        };
+    };
+    cancel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedemptionResponse"];
                 };
             };
         };
@@ -2523,6 +2652,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MyRegistrationResponse"][];
+                };
+            };
+        };
+    };
+    getMyRedemptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RedemptionResponse"][];
                 };
             };
         };
