@@ -14,6 +14,8 @@ public record ShopResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long balance,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<Item> rewards
 ) {
+    // Đặt tên rõ trong OpenAPI: mặc định springdoc lấy tên record lồng là "Item", dễ trùng với DTO khác về sau
+    @Schema(name = "ShopRewardItem")
     public record Item(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long id,
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String name,

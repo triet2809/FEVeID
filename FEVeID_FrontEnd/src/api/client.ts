@@ -97,6 +97,25 @@ async function apiFetch<T>(
   return (await res.json()) as T;
 }
 
+// Tải file về máy (vd CSV). Không đi qua apiFetch vì kết quả là file chứ không phải JSON.
+// GET nên không cần CSRF; cookie đăng nhập vẫn tự gửi kèm (same-origin) → backend vẫn kiểm tra quyền
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const res = await fetch(path, { credentials: "same-origin" });
+  if (!res.ok) {
+    throw new HttpError(res.status, await readErrorMessage(res));
+  }
+  // Content-Disposition: attachment; filename="doi-qua-fall-2026.csv" → lấy tên file backend đặt
+  const match = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "");
+  const blob = await res.blob();
+  // Cách "tải file" quen thuộc của trình duyệt: tạo link tạm trỏ tới dữ liệu trong bộ nhớ rồi tự bấm
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = match?.[1] ?? fallbackName;
+  link.click();
+  URL.revokeObjectURL(url); // giải phóng bộ nhớ
+}
+
 // Đường dẫn tương đối "/api/..." → lúc dev đi qua Vite proxy, lúc deploy đi qua nginx
 export const api = {
   get: <T>(path: string) => apiFetch<T>(path, "GET"),

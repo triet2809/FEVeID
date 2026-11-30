@@ -19,6 +19,8 @@ import { MyPointsPage } from "./pages/MyPointsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { ShopPage } from "./pages/ShopPage";
+import { RewardManagementPage } from "./pages/shop/RewardManagementPage";
 import { PublicEventDetailPage } from "./pages/public/PublicEventDetailPage";
 import { PublicEventListPage } from "./pages/public/PublicEventListPage";
 
@@ -44,6 +46,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="my-events" element={<MyEventsPage />} />
           <Route path="points" element={<MyPointsPage />} />
+          <Route path="shop" element={<ShopPage />} />
           {/* Mở từ link trong QR check-in (không có mục menu) */}
           <Route path="check-in" element={<CheckInPage />} />
 
@@ -60,6 +63,11 @@ export default function App() {
             <Route path="events" element={<EventListPage />} />
             <Route path="events/new" element={<EventCreatePage />} />
             <Route path="events/:id" element={<EventDetailPage />} />
+          </Route>
+
+          {/* Quản lý shop đổi quà: HR và Ban Chủ nhiệm */}
+          <Route element={<RequireRole roles={ROLE_GROUPS.shopManagers} />}>
+            <Route path="shop-admin" element={<RewardManagementPage />} />
           </Route>
         </Route>
 

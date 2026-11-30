@@ -1440,7 +1440,15 @@ export interface components {
             phone?: string;
             avatarUrl?: string;
         };
-        Item: {
+        ShopResponse: {
+            /** Format: int64 */
+            termId: number;
+            termName: string;
+            /** Format: int64 */
+            balance: number;
+            rewards: components["schemas"]["ShopRewardItem"][];
+        };
+        ShopRewardItem: {
             /** Format: int64 */
             id: number;
             name: string;
@@ -1454,14 +1462,6 @@ export interface components {
             limitPerMember?: number;
             /** Format: int64 */
             myCount: number;
-        };
-        ShopResponse: {
-            /** Format: int64 */
-            termId: number;
-            termName: string;
-            /** Format: int64 */
-            balance: number;
-            rewards: components["schemas"]["Item"][];
         };
         EventSummary: {
             /** Format: int64 */

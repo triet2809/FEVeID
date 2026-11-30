@@ -9,8 +9,9 @@ export const ROLE_LABELS: Record<AccountRole, string> = {
 
 // Nhóm role dùng chung cho CẢ menu lẫn route: sửa một chỗ → menu và chặn URL đổi theo.
 // Phải khớp với @PreAuthorize ở backend (backend mới là nơi chặn thật, frontend chỉ để ẩn/hiện cho gọn).
-export const ROLE_GROUPS: Record<"all" | "memberManagers" | "eventManagers", AccountRole[]> = {
+export const ROLE_GROUPS: Record<"all" | "memberManagers" | "eventManagers" | "shopManagers", AccountRole[]> = {
   all: ["MEMBER", "HR", "PRESIDENT"],
   memberManagers: ["HR", "PRESIDENT"], // GET /api/members: hasAnyRole('HR', 'PRESIDENT')
   eventManagers: ["HR", "PRESIDENT"], // EventController: hasAnyRole('HR', 'PRESIDENT')
+  shopManagers: ["HR", "PRESIDENT"], // RewardController, RedemptionManagementController: hasAnyRole('HR', 'PRESIDENT')
 };

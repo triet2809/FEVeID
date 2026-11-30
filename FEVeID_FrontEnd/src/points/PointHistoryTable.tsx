@@ -31,10 +31,10 @@ const columns: TableColumnsType<PointTransactionResponse> = [
     ),
   },
   {
-    // Điểm từ sự kiện: tên sự kiện; điều chỉnh tay: lý do HR ghi
+    // Điểm từ sự kiện: tên sự kiện; đổi/hoàn quà: tên món; điều chỉnh tay: lý do HR ghi
     title: "Nội dung",
     key: "source",
-    render: (_, row) => row.eventName ?? row.reason ?? "—",
+    render: (_, row) => row.eventName ?? row.rewardName ?? row.reason ?? "—",
   },
   {
     title: "Người ghi",
