@@ -3,6 +3,7 @@ package feveid.point.entity;
 import feveid.event.entity.Event;
 import feveid.member.entity.Member;
 import feveid.point.enums.PointTransactionType;
+import feveid.shop.entity.Redemption;
 import feveid.term.entity.Term;
 import jakarta.persistence.*;
 import lombok.*;
@@ -45,6 +46,11 @@ public class PointTransaction {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id")
     private Event event;
+
+    // Có giá trị <=> REDEEM / REFUND (CHECK trong V15): đổi/hoàn lượt đổi quà nào
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "redemption_id")
+    private Redemption redemption;
 
     @Column(name = "reason", length = 500)
     private String reason;

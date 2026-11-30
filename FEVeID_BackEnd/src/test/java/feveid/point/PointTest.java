@@ -10,6 +10,11 @@ import feveid.point.entity.PointTransaction;
 import feveid.point.enums.PointTransactionType;
 import feveid.point.repository.PointTransactionRepository;
 import feveid.point.service.PointService;
+import feveid.shop.entity.Redemption;
+import feveid.shop.entity.Reward;
+import feveid.shop.enums.RedemptionStatus;
+import feveid.shop.repository.RedemptionRepository;
+import feveid.shop.repository.RewardRepository;
 import feveid.support.ApiTestSupport;
 import feveid.term.entity.Term;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,6 +54,11 @@ class PointTest extends ApiTestSupport {
     // Gọi thẳng service cho test nhiều luồng
     @Autowired
     private PointService pointService;
+
+    @Autowired
+    private RewardRepository rewardRepository;
+    @Autowired
+    private RedemptionRepository redemptionRepository;
 
     private Member hr;
     private Member an;
@@ -96,7 +106,11 @@ class PointTest extends ApiTestSupport {
     @Test
     void me_lifetimeIgnoresShopRedemptions() throws Exception {
         seed(an, fall, 10, PointTransactionType.ADJUSTMENT, null);
-        seed(an, fall, -4, PointTransactionType.REDEEM, null);
+        // Từ V15, dòng REDEEM phải gắn một lượt đổi quà
+        Reward shirt = rewardRepository.save(Reward.builder().term(fall).name("Áo CLB").pointCost(4).quantity(5).build());
+        Redemption redemption = redemptionRepository.save(Redemption.builder()
+                .reward(shirt).member(an).status(RedemptionStatus.RESERVED).build());
+        seed(an, fall, -4, PointTransactionType.REDEEM, redemption);
 
         asUser(get("/api/points/me"), null, anToken)
                 .andExpect(jsonPath("$.currentBalance").value(6))
@@ -314,7 +328,8 @@ class PointTest extends ApiTestSupport {
         }
     }
 
-    // Ghi thẳng vào sổ cái (Bài 13 mới có API phát điểm từ sự kiện). source: Event cho ATTEND, Member = người ghi
+    // Ghi thẳng vào sổ cái (Bài 13 mới có API phát điểm từ sự kiện). source: Event cho ATTEND, Member = người ghi,
+    // Redemption cho REDEEM/REFUND
     private void seed(Member member, Term term, int amount, PointTransactionType type, Object source) {
         pointTransactionRepository.save(PointTransaction.builder()
                 .member(member)
@@ -323,6 +338,7 @@ class PointTest extends ApiTestSupport {
                 .type(type)
                 .event(source instanceof Event e ? e : null)
                 .createdBy(source instanceof Member m ? m : null)
+                .redemption(source instanceof Redemption r ? r : null)
                 .reason(type == PointTransactionType.ADJUSTMENT ? "Dữ liệu test" : null)
                 .build());
     }

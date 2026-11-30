@@ -4,6 +4,47 @@
  */
 
 export interface paths {
+    "/api/rewards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sửa phần quà
+         * @description 409 nếu số lượng nhỏ hơn số đã có người đổi. Đổi giá chỉ áp dụng cho lượt đổi sau
+         */
+        put: operations["updateReward"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rewards/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Tải ảnh phần quà
+         * @description JPG, PNG hoặc WebP, tối đa 10MB. Tải lại thì thay ảnh cũ
+         */
+        put: operations["uploadImage"];
+        post?: never;
+        /** Xóa ảnh phần quà */
+        delete: operations["deleteImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/members/{memberId}/department": {
         parameters: {
             query?: never;
@@ -174,6 +215,30 @@ export interface paths {
          * @description Chọn mùa + năm; tên và ngày theo lịch cố định (Spring 01/01-30/04, Summer 01/05-31/08, Fall 01/09-31/12). Gian hàng mặc định đóng. Kỳ cũng tự được tạo khi cần ghi điểm
          */
         post: operations["createTerm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/terms/{termId}/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách quà của một kỳ
+         * @description Gồm cả món ẩn, kèm số đã đổi và số còn lại
+         */
+        get: operations["getRewards"];
+        put?: never;
+        /**
+         * Thêm phần quà vào gian hàng của kỳ
+         * @description 409 nếu trùng tên trong cùng kỳ
+         */
+        post: operations["createReward"];
         delete?: never;
         options?: never;
         head?: never;
@@ -506,6 +571,26 @@ export interface paths {
         patch: operations["changeShopStatus"];
         trace?: never;
     };
+    "/api/rewards/{id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Ẩn/hiện phần quà
+         * @description Món ẩn: member không thấy, không đổi được; lượt đã đổi giữ nguyên
+         */
+        patch: operations["changeVisibility"];
+        trace?: never;
+    };
     "/api/members/{id}/status": {
         parameters: {
             query?: never;
@@ -596,6 +681,26 @@ export interface paths {
          * @description Kỳ chứa ngày hôm nay (giờ Việt Nam). Không có kỳ nào -> 404
          */
         get: operations["getCurrentTerm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Các gian hàng đang mở
+         * @description Mỗi gian hàng: số dư điểm của tôi trong kỳ đó + các món không ẩn (còn lại, tôi đã đổi mấy lượt). Không có gian nào mở -> danh sách rỗng
+         */
+        get: operations["getMyShops"];
         put?: never;
         post?: never;
         delete?: never;
@@ -842,6 +947,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        RewardRequest: {
+            name: string;
+            description?: string;
+            /** Format: int32 */
+            pointCost: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            limitPerMember?: number;
+        };
+        RewardResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            termId: number;
+            termName: string;
+            name: string;
+            description?: string;
+            imageUrl?: string;
+            /** Format: int32 */
+            pointCost: number;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            limitPerMember?: number;
+            hidden: boolean;
+            /** Format: int64 */
+            redeemedCount: number;
+            /** Format: int64 */
+            remaining: number;
+        };
         AssignDepartmentRequest: {
             /** Format: int64 */
             departmentId: number;
@@ -1125,6 +1261,9 @@ export interface components {
         ShopStatusRequest: {
             open: boolean;
         };
+        RewardVisibilityRequest: {
+            hidden: boolean;
+        };
         ChangeMemberStatusRequest: {
             /** @enum {string} */
             status: "CTV" | "ACTIVE" | "INACTIVE" | "DISQUALIFIED";
@@ -1151,6 +1290,29 @@ export interface components {
         UpdateMyProfileRequest: {
             phone?: string;
             avatarUrl?: string;
+        };
+        Item: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description?: string;
+            imageUrl?: string;
+            /** Format: int32 */
+            pointCost: number;
+            /** Format: int64 */
+            remaining: number;
+            /** Format: int32 */
+            limitPerMember?: number;
+            /** Format: int64 */
+            myCount: number;
+        };
+        ShopResponse: {
+            /** Format: int64 */
+            termId: number;
+            termName: string;
+            /** Format: int64 */
+            balance: number;
+            rewards: components["schemas"]["Item"][];
         };
         EventSummary: {
             /** Format: int64 */
@@ -1243,6 +1405,83 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    updateReward: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RewardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RewardResponse"];
+                };
+            };
+        };
+    };
+    uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RewardResponse"];
+                };
+            };
+        };
+    };
+    deleteImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RewardResponse"];
+                };
+            };
+        };
+    };
     assign: {
         parameters: {
             query?: never;
@@ -1594,6 +1833,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TermResponse"];
+                };
+            };
+        };
+    };
+    getRewards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                termId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RewardResponse"][];
+                };
+            };
+        };
+    };
+    createReward: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                termId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RewardRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RewardResponse"];
                 };
             };
         };
@@ -2036,6 +2323,32 @@ export interface operations {
             };
         };
     };
+    changeVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RewardVisibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RewardResponse"];
+                };
+            };
+        };
+    };
     changeStatus: {
         parameters: {
             query?: never;
@@ -2170,6 +2483,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TermResponse"];
+                };
+            };
+        };
+    };
+    getMyShops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShopResponse"][];
                 };
             };
         };
