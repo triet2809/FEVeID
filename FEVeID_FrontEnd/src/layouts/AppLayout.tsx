@@ -2,9 +2,11 @@ import {
   CalendarOutlined,
   CarryOutOutlined,
   DashboardOutlined,
+  GiftOutlined,
   GlobalOutlined,
   LogoutOutlined,
   ScheduleOutlined,
+  ShopOutlined,
   StarOutlined,
   TeamOutlined,
   TrophyOutlined,
@@ -32,12 +34,14 @@ const MENU: MenuEntry[] = [
   { path: "/app/profile", label: "Hồ sơ của tôi", icon: <UserOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/my-events", label: "Sự kiện của tôi", icon: <ScheduleOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/points", label: "Điểm của tôi", icon: <StarOutlined />, roles: ROLE_GROUPS.all },
+  { path: "/app/shop", label: "Đổi quà", icon: <GiftOutlined />, roles: ROLE_GROUPS.all },
   // Ra khu công khai (PublicLayout, có nút "Khu thành viên" để quay lại)
   { path: "/events", label: "Sự kiện CLB", icon: <GlobalOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/members", label: "Thành viên", icon: <TeamOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/terms", label: "Kỳ học", icon: <CalendarOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/member-points", label: "Điểm thành viên", icon: <TrophyOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/events", label: "Sự kiện", icon: <CarryOutOutlined />, roles: ROLE_GROUPS.eventManagers },
+  { path: "/app/shop-admin", label: "Quản lý shop", icon: <ShopOutlined />, roles: ROLE_GROUPS.shopManagers },
 ];
 
 // Mục menu ứng với URL hiện tại: /app/events/12 vẫn tô đậm "Sự kiện".

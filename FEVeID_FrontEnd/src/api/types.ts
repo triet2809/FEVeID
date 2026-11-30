@@ -51,3 +51,11 @@ export type StaffRole = EventStaffResponse["role"]; // ORGANIZER | SUPPORTER
 export type FinalizationResponse = Schemas["FinalizationResponse"];
 export type FinalizationPerson = FinalizationResponse["organizers"][number];
 export type FinalizeEventRequest = Schemas["FinalizeEventRequest"];
+
+// Shop đổi quà (Bài 15)
+export type ShopResponse = Schemas["ShopResponse"];
+export type ShopRewardItem = Schemas["ShopRewardItem"];
+export type RewardRequest = Schemas["RewardRequest"];
+export type RewardResponse = Schemas["RewardResponse"];
+export type RedemptionResponse = Schemas["RedemptionResponse"];
+export type RedemptionStatus = RedemptionResponse["status"]; // RESERVED | DELIVERED | CANCELLED
