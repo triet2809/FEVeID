@@ -909,6 +909,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/points/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bảng xếp hạng điểm
+         * @description Điểm kiếm được (không trừ điểm đổi quà), cao nhất trước; cùng điểm cùng hạng. Bỏ trống termId = trọn đời. Chỉ người có điểm > 0
+         */
+        get: operations["getLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/members": {
         parameters: {
             query?: never;
@@ -1525,6 +1545,16 @@ export interface components {
             /** Format: int64 */
             lifetimePoints: number;
             history: components["schemas"]["PointTransactionResponse"][];
+        };
+        LeaderboardEntryResponse: {
+            /** Format: int32 */
+            rank: number;
+            /** Format: int64 */
+            memberId: number;
+            fullName: string;
+            studentCode?: string;
+            /** Format: int64 */
+            points: number;
         };
         CheckInCodeResponse: {
             code: string;
@@ -2869,6 +2899,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PointSummaryResponse"];
+                };
+            };
+        };
+    };
+    getLeaderboard: {
+        parameters: {
+            query?: {
+                termId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeaderboardEntryResponse"][];
                 };
             };
         };

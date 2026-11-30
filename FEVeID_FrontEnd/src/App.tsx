@@ -11,6 +11,7 @@ import { EventCreatePage } from "./pages/events/EventCreatePage";
 import { EventDetailPage } from "./pages/events/EventDetailPage";
 import { EventListPage } from "./pages/events/EventListPage";
 import { HomePage } from "./pages/HomePage";
+import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MemberListPage } from "./pages/members/MemberListPage";
 import { MemberPointsPage } from "./pages/MemberPointsPage";
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="members" element={<MemberListPage />} />
             <Route path="terms" element={<PlaceholderPage title="Kỳ học" />} />
             <Route path="member-points" element={<MemberPointsPage />} />
+            <Route path="leaderboard" element={<LeaderboardPage />} />
           </Route>
 
           {/* Quản lý sự kiện: HR và Ban Chủ nhiệm. /app/events/new khớp cả "events/new" lẫn "events/:id";

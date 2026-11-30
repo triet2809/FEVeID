@@ -4,12 +4,14 @@ import feveid.common.exception.ConflictException;
 import feveid.common.exception.NotFoundException;
 import feveid.member.entity.Member;
 import feveid.member.repository.MemberRepository;
+import feveid.point.dto.LeaderboardEntryResponse;
 import feveid.point.dto.PointAdjustmentRequest;
 import feveid.point.dto.PointSummaryResponse;
 import feveid.point.dto.PointTransactionResponse;
 import feveid.point.entity.PointTransaction;
 import feveid.point.enums.PointTransactionType;
 import feveid.point.repository.PointTransactionRepository;
+import feveid.point.repository.PointTransactionRepository.LeaderboardRow;
 import feveid.point.service.PointService;
 import feveid.term.entity.Term;
 import feveid.term.repository.TermRepository;
@@ -20,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -104,6 +108,33 @@ public class PointServiceImpl implements PointService {
                 .createdBy(staff)
                 .build();
         return PointTransactionResponse.from(pointTransactionRepository.save(transaction));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LeaderboardEntryResponse> getLeaderboard(Long termId) {
+        List<LeaderboardRow> rows;
+        if (termId == null) {
+            rows = pointTransactionRepository.leaderboardLifetime(PointTransactionType.SHOP);
+        } else {
+            if (!termRepository.existsById(termId)) {
+                throw new NotFoundException(TERM_NOT_FOUND);
+            }
+            rows = pointTransactionRepository.leaderboardOfTerm(termId, PointTransactionType.SHOP);
+        }
+        // Hạng kiểu thi đấu: cùng điểm cùng hạng, người kế tiếp nhảy qua (10, 10, 8 -> 1, 1, 3).
+        // Danh sách đã xếp điểm giảm dần (ORDER BY trong query) nên chỉ cần so với người ngay trước
+        List<LeaderboardEntryResponse> entries = new ArrayList<>(rows.size());
+        int rank = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            LeaderboardRow row = rows.get(i);
+            if (i == 0 || row.getPoints() != rows.get(i - 1).getPoints()) {
+                rank = i + 1;
+            }
+            entries.add(new LeaderboardEntryResponse(
+                    rank, row.getMemberId(), row.getFullName(), row.getStudentCode(), row.getPoints()));
+        }
+        return entries;
     }
 
     // Kỳ chứa ngày hôm nay theo giờ VN (Clock của TimeConfig). Khoảng trống giữa 2 kỳ -> rỗng

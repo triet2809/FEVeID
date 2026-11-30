@@ -43,6 +43,7 @@ export type PointTransactionResponse = Schemas["PointTransactionResponse"];
 export type PointTransactionType = PointTransactionResponse["type"]; // ORGANIZE | SUPPORT | ATTEND | ADJUSTMENT | ...
 export type PointAdjustmentRequest = Schemas["PointAdjustmentRequest"];
 export type TermResponse = Schemas["TermResponse"];
+export type LeaderboardEntryResponse = Schemas["LeaderboardEntryResponse"];
 
 // Team sự kiện + chốt sự kiện (Bài 13)
 export type EventStaffResponse = Schemas["EventStaffResponse"];

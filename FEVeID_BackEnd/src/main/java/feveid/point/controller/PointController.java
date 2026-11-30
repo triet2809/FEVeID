@@ -1,5 +1,6 @@
 package feveid.point.controller;
 
+import feveid.point.dto.LeaderboardEntryResponse;
 import feveid.point.dto.PointAdjustmentRequest;
 import feveid.point.dto.PointSummaryResponse;
 import feveid.point.dto.PointTransactionResponse;
@@ -13,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 // Điểm hoạt động (requirements.md 11.3, 11.4). Điểm từ sự kiện được phát khi chốt sự kiện (Bài 13)
 @RestController
@@ -32,6 +35,15 @@ public class PointController {
     @Operation(summary = "Điểm của một thành viên")
     public ResponseEntity<PointSummaryResponse> getMemberSummary(@PathVariable Long memberId) {
         return ResponseEntity.ok(pointService.getMemberSummary(memberId));
+    }
+
+    @GetMapping("/api/points/leaderboard")
+    @PreAuthorize("hasAnyRole('HR', 'PRESIDENT')")
+    @Operation(summary = "Bảng xếp hạng điểm",
+            description = "Điểm kiếm được (không trừ điểm đổi quà), cao nhất trước; cùng điểm cùng hạng. "
+                    + "Bỏ trống termId = trọn đời. Chỉ người có điểm > 0")
+    public ResponseEntity<List<LeaderboardEntryResponse>> getLeaderboard(@RequestParam(required = false) Long termId) {
+        return ResponseEntity.ok(pointService.getLeaderboard(termId));
     }
 
     @PostMapping("/api/members/{memberId}/points/adjustments")

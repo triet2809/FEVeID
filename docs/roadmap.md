@@ -33,6 +33,12 @@ Giới thiệu CLB, các ban, sự kiện nổi bật, tuyển CTV, gian hàng q
 ## Giai đoạn 2 – Shop & tổng kết kỳ
 Shop đổi quà, phát quà ở buổi tổng kết, Personal Journey, Dashboard cơ bản, thông báo trong app + email.
 
+- [x] Shop đổi quà: quà theo kỳ, đổi/hủy (hoàn điểm), HR trao quà + xuất CSV, mở/đóng gian hàng, giao diện member + HR (Bài 15, PR #74–#77)
+- [x] Bảng xếp hạng điểm theo kỳ / trọn đời (Bài 15.6)
+- [ ] Personal Journey
+- [ ] Dashboard cơ bản
+- [ ] Thông báo trong app + email
+
 ## Giai đoạn 3 – Sự kiện có phí
 VietQR + webhook biến động số dư (SePay/Casso/PayOS – cần kiểm tra điều kiện), giữ chỗ có hạn, đối soát thủ công.
 
@@ -41,7 +47,7 @@ Event Proposal, tuyển CTV, Awards, Ticket, tính năng riêng của Department
 
 ## Ghi chú thiết kế đã thống nhất
 - Trạng thái sự kiện nên chỉ lưu các bước do người quyết định (`DRAFT`, `PUBLISHED`, `COMPLETED`, `FINALIZED`, `CANCELLED`); "đang mở đăng ký / sắp diễn ra / đang diễn ra" suy ra từ thời gian. (Khác với FR mục 5.2 – cần chốt khi làm module Event.)
-- Đổi quà: khóa ví (`SELECT ... FOR UPDATE`) + trừ tồn kho atomic để chống tiêu điểm hai lần / vượt tồn kho.
+- Đổi quà: khóa dòng member (`SELECT ... FOR UPDATE`) chống tiêu điểm hai lần + khóa dòng reward rồi đếm lượt RESERVED/DELIVERED chống vượt số lượng (không lưu cột "còn lại"). Đã làm ở Bài 15.
 - Giới hạn số lượng đăng ký: `UPDATE ... WHERE registered < capacity` (atomic).
 - Check-in member: QR xoay vòng (HMAC theo khung thời gian ~30s); khách: vé QR cá nhân qua email; luôn có điểm danh thủ công dự phòng.
 - Chia sẻ link sự kiện lên Facebook: backend có endpoint trả thẻ Open Graph rồi redirect sang trang React.
