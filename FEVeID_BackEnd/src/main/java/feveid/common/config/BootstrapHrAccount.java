@@ -5,6 +5,7 @@ import feveid.account.enums.AccountRole;
 import feveid.account.repository.AccountRepository;
 import feveid.member.entity.Member;
 import feveid.member.repository.MemberRepository;
+import feveid.member.service.MemberHistory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
@@ -22,17 +23,20 @@ public class BootstrapHrAccount implements ApplicationRunner {
     private final AccountRepository accountRepository;
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final MemberHistory memberHistory;
     private final String email;
     private final String password;
 
     public BootstrapHrAccount(AccountRepository accountRepository,
                               MemberRepository memberRepository,
                               PasswordEncoder passwordEncoder,
+                              MemberHistory memberHistory,
                               @Value("${BOOTSTRAP_HR_EMAIL:}") String email,       // ":" = mặc định chuỗi rỗng nếu không đặt
                               @Value("${BOOTSTRAP_HR_PASSWORD:}") String password) {
         this.accountRepository = accountRepository;
         this.memberRepository = memberRepository;
         this.passwordEncoder = passwordEncoder;
+        this.memberHistory = memberHistory;
         this.email = email;
         this.password = password;
     }
@@ -59,10 +63,12 @@ public class BootstrapHrAccount implements ApplicationRunner {
                 .passwordHash(passwordEncoder.encode(password))
                 .role(AccountRole.HR)
                 .build());
-        memberRepository.save(Member.builder()
+        Member member = memberRepository.save(Member.builder()
                 .account(hr)
                 .fullName("HR")
                 .build());
+        // Mốc đầu của Personal Journey; actor null = hệ thống tạo
+        memberHistory.recordCreated(member, AccountRole.HR, member.getMemberStatus(), null);
         log.info("Bootstrap HR: đã tạo tài khoản {}", email);
     }
 }

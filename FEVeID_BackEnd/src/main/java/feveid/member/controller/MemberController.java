@@ -54,8 +54,9 @@ public class MemberController {
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Đổi trạng thái thành viên",
     description = "CTV/ACTIVE/INACTIVE/DISQUALIFIED theo luật chuyển trạng thái")
-    public ResponseEntity<MemberResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeMemberStatusRequest request) {
-        return ResponseEntity.ok(memberService.changeStatus(id, request));
+    public ResponseEntity<MemberResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeMemberStatusRequest request,
+                                                       Authentication authentication) {
+        return ResponseEntity.ok(memberService.changeStatus(id, request, authentication.getName()));
     }
 
     @PatchMapping("/{id}/role")

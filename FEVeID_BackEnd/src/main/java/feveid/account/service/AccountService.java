@@ -7,7 +7,8 @@ import feveid.account.dto.CreateAccountRequest;
 import java.util.List;
 
 public interface AccountService {
-    AccountResponse createAccount(CreateAccountRequest request);
+    // actorEmail = HR đang tạo (ghi vào lịch sử Personal Journey)
+    AccountResponse createAccount(CreateAccountRequest request, String actorEmail);
 
 
     AccountResponse getAccountById(Long id);

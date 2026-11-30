@@ -5,6 +5,7 @@ import feveid.account.enums.AccountRole;
 import feveid.account.repository.AccountRepository;
 import feveid.member.entity.Member;
 import feveid.member.repository.MemberRepository;
+import feveid.member.service.MemberHistory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +21,7 @@ public class DevDataSeeder {
     CommandLineRunner seedHrAccount(AccountRepository accountRepository,
                                     MemberRepository memberRepository,
                                     PasswordEncoder passwordEncoder,
+                                    MemberHistory memberHistory,
                                     @Value("${DEV_HR_EMAIL}") String email,
                                     @Value("${DEV_HR_PASSWORD}") String password) {
         return args -> {
@@ -31,10 +33,11 @@ public class DevDataSeeder {
                     .passwordHash(passwordEncoder.encode(password))
                     .role(AccountRole.HR)
                     .build());
-            memberRepository.save(Member.builder()
+            Member member = memberRepository.save(Member.builder()
                     .account(hr)
                     .fullName("HR (dev)")
                     .build());
+            memberHistory.recordCreated(member, AccountRole.HR, member.getMemberStatus(), null);
         };
     }
 }

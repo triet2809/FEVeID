@@ -12,6 +12,7 @@ import feveid.common.exception.ConflictException;
 import feveid.common.exception.NotFoundException;
 import feveid.member.entity.Member;
 import feveid.member.repository.MemberRepository;
+import feveid.member.service.MemberHistory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,11 +28,12 @@ public class AccountServiceImpl implements AccountService {
     private final AccountRepository accountRepository;
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final MemberHistory memberHistory;
 
 
     @Override
     @Transactional
-    public AccountResponse createAccount(CreateAccountRequest request) {
+    public AccountResponse createAccount(CreateAccountRequest request, String actorEmail) {
         if (accountRepository.existsByEmail(request.email())) {
             throw new ConflictException("Email đã được sử dụng");
         }
@@ -46,11 +48,14 @@ public class AccountServiceImpl implements AccountService {
                 .role(request.role())
                 .build());
 
-        memberRepository.save(Member.builder()
+        Member savedMember = memberRepository.save(Member.builder()
                 .account(savedAccount)
                 .fullName(request.fullName())
                 .studentCode(request.studentCode())
                 .build());
+        // Mốc đầu tiên của Personal Journey: vai trò + trạng thái ban đầu (CTV), do HR nào tạo
+        memberHistory.recordCreated(savedMember, savedAccount.getRole(), savedMember.getMemberStatus(),
+                memberRepository.findByAccountEmail(actorEmail).orElse(null));
 
         return new AccountResponse(
                 savedAccount.getId(),
