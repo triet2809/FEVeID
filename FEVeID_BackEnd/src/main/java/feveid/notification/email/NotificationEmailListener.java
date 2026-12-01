@@ -22,14 +22,15 @@ public class NotificationEmailListener {
     // LÕI 17.4 (1/2) – CHỦ DỰ ÁN TỰ VIẾT, khoảng 10 dòng. Chạy NotificationEmailListenerTest (3 test, không cần Docker)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onImportantNotification(ImportantNotificationCreatedEvent event) {
-        // TODO 1: email đang tắt (settings.isEnabled() == false) → log.info(...) rồi return.
-        //         Máy chưa cấu hình bưu điện vẫn chạy bình thường, chỉ không gửi thư
-
-        // TODO 2: giao việc: mailer.sendToRecipients(event.notificationId()).
-        //         Hàm đó gắn @Async nên trả về NGAY, thư được gửi trên luồng "mail-" phía sau
-
-        // TODO 3: bọc TODO 2 trong try/catch RuntimeException → log.error(...).
-        //         Gợi ý vì sao: hàng đợi gửi mail đầy thì Spring ném TaskRejectedException ngay lúc gọi. Lúc này dữ liệu
-        //         ĐÃ commit; để lỗi bay ra thì người dùng nhận 500 dù thao tác của họ đã lưu xong
+        if (!settings.isEnabled()){
+            log.info("Email đang tắt (app.enabled=false), bỏ qua thông báo{}",event.notificationId());
+            return;
+        }
+        try {
+            mailer.sendToRecipients(event.notificationId());  // ⭐ trả về NGAY: hàm bên kia là @Async
+        } catch  (Exception e) {
+            // ⭐ dữ liệu đã commit; để lỗi lọt ra thì người dùng nhận 500 dù thao tác đã lưu xong
+            log.error("Không xếp được việc gửi email cho thông báo {}", event.notificationId(), e);
+        }
     }
 }

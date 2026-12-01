@@ -29,19 +29,31 @@ public class NotificationMailer {
     // LÕI 17.4 (2/2) – CHỦ DỰ ÁN TỰ VIẾT, khoảng 25 dòng. Chạy NotificationEmailTest (7 test, cần Docker)
     @Async(AsyncConfig.MAIL_EXECUTOR)
     public void sendToRecipients(Long notificationId) {
-        // TODO 1: đọc thông báo: notificationRepository.findById(notificationId).
-        //         Không thấy (BCN xóa ngay sau khi đăng, trước khi tới lượt gửi) → log.info(...) rồi return.
-        //         Không cần @Transactional: mỗi hàm repository tự mở transaction đọc riêng; ta chỉ đọc title/body/link
+       // 1. Đọc thông báo; bị trước khi tới lượt gửi thì thôi
+        Optional<Notification> found = notificationRepository.findById(notificationId);
+        if(found.isEmpty()){
+            log.info("Thông báo {} không còn (đã bị xóa), không gửi email", notificationId);
+            return;
+        }
+        Notification n = found.get();
+        // 2. Nội dung thư: tiêu đề có "[FEV]", link nội bộ thành link đầy đủ
+        NotificationEmailContent content = NotificationEmailContent.of(n.getTitle(),n.getBody(), n.getLink(), settings.getBaseUrl());
 
-        // TODO 2: dựng nội dung: NotificationEmailContent.of(title, body, link, settings.getBaseUrl())
-        //         → có sẵn content.subject() và content.text()
+        // 3. Danh sách người nhận
+        List<String> emails = recipientRepository.findRecipientEmails(notificationId);
 
-        // TODO 3: lấy danh sách email: recipientRepository.findRecipientEmails(notificationId) (đã xếp theo email)
-
-        // TODO 4: gửi lần lượt: emailSender.send(email, subject, text).
-        //         MỖI NGƯỜI một try/catch RuntimeException: một hộp thư hỏng thì log.warn(...) rồi gửi tiếp người sau,
-        //         đừng để một người làm cả CLB không nhận được. Đếm số thư gửi thành công
-
-        // TODO 5: log.info tổng kết, vd "Email thông báo 12: đã gửi 48/50"
+        // 4. Gửi lần lượt, mỗi người một try/catch
+        int sent = 0;
+        for(String email : emails){
+            try{
+                emailSender.send(email, content.subject(), content.text());
+                sent++;
+            } catch (Exception e){
+                // ⭐ một hộp thư hỏng không được chặn cả CLB
+                log.warn("Gửi email thông báo {} tới {} thất bại: {}", notificationId, email, e.getMessage());
+            }
+        }
+        // 5. Tổng kết
+        log.info("Email thông báo {}: đã gửi {}/{}", notificationId, sent, emails.size());
     }
 }
