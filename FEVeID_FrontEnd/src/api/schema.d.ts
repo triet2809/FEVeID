@@ -1080,6 +1080,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard của tôi
+         * @description Ban hiện tại, số sự kiện đã tham gia, điểm, sự kiện sắp tới đã đăng ký, hoạt động gần đây
+         */
+        get: operations["getMyDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/department": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard ban tôi quản lý
+         * @description Chỉ Trưởng ban / Phó ban, cho ban của mình
+         */
+        get: operations["getMyDepartmentDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/club": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard toàn CLB */
+        get: operations["getClubDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/accounts": {
         parameters: {
             query?: never;
@@ -1676,6 +1733,99 @@ export interface components {
             position?: "LEADER" | "VICE_LEADER" | "MEMBER";
             /** Format: date */
             startDate?: string;
+        };
+        DashboardCurrentDepartment: {
+            /** Format: int64 */
+            departmentId: number;
+            departmentName: string;
+            /** @enum {string} */
+            position: "LEADER" | "VICE_LEADER" | "MEMBER";
+        };
+        DashboardEvent: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            location?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
+            phaseName: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        MyDashboardResponse: {
+            department?: components["schemas"]["DashboardCurrentDepartment"];
+            /** Format: int32 */
+            eventsJoined: number;
+            /** Format: int32 */
+            organized: number;
+            /** Format: int32 */
+            supported: number;
+            /** Format: int32 */
+            attended: number;
+            currentTermName?: string;
+            /** Format: int64 */
+            termPoints: number;
+            /** Format: int64 */
+            lifetimePoints: number;
+            upcomingEvents: components["schemas"]["DashboardEvent"][];
+            recentActivities: components["schemas"]["JourneyTimelineItem"][];
+        };
+        DepartmentActivity: {
+            /** Format: int64 */
+            memberId: number;
+            memberName: string;
+            /** Format: int64 */
+            eventId: number;
+            eventName: string;
+            /** @enum {string} */
+            role: "ORGANIZE" | "SUPPORT" | "ATTEND" | "ADJUSTMENT" | "REDEEM" | "REFUND";
+            /** Format: int32 */
+            points: number;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        DepartmentDashboardResponse: {
+            /** Format: int64 */
+            departmentId: number;
+            departmentName: string;
+            /** Format: int64 */
+            totalMembers: number;
+            byStatus: components["schemas"]["MemberStatusCount"][];
+            currentTermName?: string;
+            /** Format: int64 */
+            membersInEvents: number;
+            recentActivities: components["schemas"]["DepartmentActivity"][];
+        };
+        MemberStatusCount: {
+            /** @enum {string} */
+            status: "CTV" | "ACTIVE" | "INACTIVE" | "DISQUALIFIED";
+            /** Format: int64 */
+            count: number;
+        };
+        ClubDashboardResponse: {
+            /** Format: int64 */
+            totalMembers: number;
+            byStatus: components["schemas"]["MemberStatusCount"][];
+            byDepartment: components["schemas"]["DashboardDepartmentCount"][];
+            /** Format: int64 */
+            withoutDepartment: number;
+            /** Format: int64 */
+            totalDepartments: number;
+            /** Format: int64 */
+            publishedEvents: number;
+            ongoingEvents: components["schemas"]["DashboardEvent"][];
+            upcomingEvents: components["schemas"]["DashboardEvent"][];
+            currentTermName?: string;
+            topMembers: components["schemas"]["LeaderboardEntryResponse"][];
+        };
+        DashboardDepartmentCount: {
+            /** Format: int64 */
+            departmentId: number;
+            departmentName: string;
+            /** Format: int64 */
+            memberCount: number;
         };
     };
     responses: never;
@@ -3197,6 +3347,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DepartmentMemberResponse"][];
+                };
+            };
+        };
+    };
+    getMyDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyDashboardResponse"];
+                };
+            };
+        };
+    };
+    getMyDepartmentDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DepartmentDashboardResponse"];
+                };
+            };
+        };
+    };
+    getClubDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClubDashboardResponse"];
                 };
             };
         };

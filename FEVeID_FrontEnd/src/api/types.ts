@@ -68,3 +68,10 @@ export type TimelineKind = JourneyTimelineItem["kind"]; // JOINED | STATUS_CHANG
 export type JourneyDepartmentStint = Schemas["JourneyDepartmentStint"];
 export type JourneyEvent = Schemas["JourneyEvent"];
 export type DepartmentPosition = JourneyDepartmentStint["position"]; // LEADER | VICE_LEADER | MEMBER
+
+// Dashboard (Bài 17.1)
+export type MyDashboardResponse = Schemas["MyDashboardResponse"];
+export type DepartmentDashboardResponse = Schemas["DepartmentDashboardResponse"];
+export type ClubDashboardResponse = Schemas["ClubDashboardResponse"];
+export type DashboardEvent = Schemas["DashboardEvent"];
+export type MemberStatusCount = Schemas["MemberStatusCount"];

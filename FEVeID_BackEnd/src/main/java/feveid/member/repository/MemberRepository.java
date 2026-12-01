@@ -27,4 +27,15 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     List<Member> findAllByOrderByFullNameAsc();
     @EntityGraph(attributePaths = "account")
     List<Member> findByMemberStatusOrderByFullName(MemberStatus status);
+
+    // Dashboard: số thành viên theo từng trạng thái trong 1 câu GROUP BY (trạng thái không ai có thì không có dòng)
+    @Query("SELECT m.memberStatus AS status, COUNT(m) AS count FROM Member m GROUP BY m.memberStatus")
+    List<StatusCountRow> countByStatus();
+
+    // Projection: Spring Data tạo object có các getter này từ các cột "AS ..."
+    interface StatusCountRow {
+        MemberStatus getStatus();
+
+        long getCount();
+    }
 }

@@ -4,6 +4,7 @@ import feveid.department.entity.DepartmentMembership;
 import feveid.department.enums.DepartmentPosition;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,4 +24,19 @@ public interface DepartmentMembershipRepository extends JpaRepository<Department
     // Personal Journey: mọi lần ở ban (kể cả đã rời), cũ nhất trước, kèm tên ban trong 1 câu SELECT
     @EntityGraph(attributePaths = "department")
     List<DepartmentMembership> findByMemberIdOrderByStartDateAscIdAsc(Long memberId);
+
+    // Dashboard HR/BCN: số người đang ở mỗi ban (dòng đang mở). Ban chưa có ai thì không có dòng.
+    // Người bị loại đã được đóng dòng ban lúc loại (MemberServiceImpl.changeStatus) nên không bị đếm
+    @Query("""
+            SELECT dm.department.id AS departmentId, COUNT(dm) AS count FROM DepartmentMembership dm
+            WHERE dm.endDate IS NULL
+            GROUP BY dm.department.id
+            """)
+    List<DepartmentCountRow> countCurrentByDepartment();
+
+    interface DepartmentCountRow {
+        Long getDepartmentId();
+
+        long getCount();
+    }
 }
