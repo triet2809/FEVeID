@@ -35,7 +35,7 @@ Shop đổi quà, phát quà ở buổi tổng kết, Personal Journey, Dashboar
 
 - [x] Shop đổi quà: quà theo kỳ, đổi/hủy (hoàn điểm), HR trao quà + xuất CSV, mở/đóng gian hàng, giao diện member + HR (Bài 15, PR #74–#77)
 - [x] Bảng xếp hạng điểm theo kỳ / trọn đời (Bài 15.6)
-- [ ] Personal Journey
+- [x] Personal Journey: lịch sử ban, vai trò/trạng thái, sự kiện đã tham gia, timeline (Bài 16; danh hiệu chờ Awards)
 - [ ] Dashboard cơ bản
 - [ ] Thông báo trong app + email
 

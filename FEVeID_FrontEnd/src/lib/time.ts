@@ -14,6 +14,11 @@ export function formatDateTime(iso: string | undefined): string {
   return iso ? dayjs(iso).tz(CLUB_TZ).format("DD/MM/YYYY HH:mm") : "—";
 }
 
+// Backend trả LocalDate dạng "2026-11-15" (chỉ ngày, không có giờ → không cần đổi múi giờ) → "15/11/2026"
+export function formatDate(isoDate: string | undefined): string {
+  return isoDate ? dayjs(isoDate).format("DD/MM/YYYY") : "—";
+}
+
 // Ô chọn giờ (DatePicker) dùng giờ của máy người dùng. Thành viên CLB ở VN nên giờ máy = giờ VN.
 // Đổi qua lại: chuỗi ISO từ backend ↔ Dayjs trong form
 export function toPickerValue(iso: string | undefined): Dayjs | undefined {

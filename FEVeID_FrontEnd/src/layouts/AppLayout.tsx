@@ -5,6 +5,7 @@ import {
   DashboardOutlined,
   GiftOutlined,
   GlobalOutlined,
+  HistoryOutlined,
   LogoutOutlined,
   ScheduleOutlined,
   ShopOutlined,
@@ -33,6 +34,7 @@ type MenuEntry = {
 const MENU: MenuEntry[] = [
   { path: "/app", label: "Tổng quan", icon: <DashboardOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/profile", label: "Hồ sơ của tôi", icon: <UserOutlined />, roles: ROLE_GROUPS.all },
+  { path: "/app/journey", label: "Hành trình của tôi", icon: <HistoryOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/my-events", label: "Sự kiện của tôi", icon: <ScheduleOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/points", label: "Điểm của tôi", icon: <StarOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/shop", label: "Đổi quà", icon: <GiftOutlined />, roles: ROLE_GROUPS.all },
