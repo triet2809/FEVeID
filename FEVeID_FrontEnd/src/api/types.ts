@@ -60,3 +60,11 @@ export type RewardRequest = Schemas["RewardRequest"];
 export type RewardResponse = Schemas["RewardResponse"];
 export type RedemptionResponse = Schemas["RedemptionResponse"];
 export type RedemptionStatus = RedemptionResponse["status"]; // RESERVED | DELIVERED | CANCELLED
+
+// Personal Journey (Bài 16)
+export type JourneyResponse = Schemas["JourneyResponse"];
+export type JourneyTimelineItem = Schemas["JourneyTimelineItem"];
+export type TimelineKind = JourneyTimelineItem["kind"]; // JOINED | STATUS_CHANGED | ROLE_CHANGED | ...
+export type JourneyDepartmentStint = Schemas["JourneyDepartmentStint"];
+export type JourneyEvent = Schemas["JourneyEvent"];
+export type DepartmentPosition = JourneyDepartmentStint["position"]; // LEADER | VICE_LEADER | MEMBER

@@ -13,7 +13,9 @@ import { EventListPage } from "./pages/events/EventListPage";
 import { HomePage } from "./pages/HomePage";
 import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MemberJourneyPage } from "./pages/members/MemberJourneyPage";
 import { MemberListPage } from "./pages/members/MemberListPage";
+import { MyJourneyPage } from "./pages/MyJourneyPage";
 import { MemberPointsPage } from "./pages/MemberPointsPage";
 import { MyEventsPage } from "./pages/MyEventsPage";
 import { MyPointsPage } from "./pages/MyPointsPage";
@@ -45,6 +47,7 @@ export default function App() {
           {/* index = đúng /app */}
           <Route index element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="journey" element={<MyJourneyPage />} />
           <Route path="my-events" element={<MyEventsPage />} />
           <Route path="points" element={<MyPointsPage />} />
           <Route path="shop" element={<ShopPage />} />
@@ -54,6 +57,7 @@ export default function App() {
           {/* Chỉ HR và Ban Chủ nhiệm */}
           <Route element={<RequireRole roles={ROLE_GROUPS.memberManagers} />}>
             <Route path="members" element={<MemberListPage />} />
+            <Route path="members/:id/journey" element={<MemberJourneyPage />} />
             <Route path="terms" element={<PlaceholderPage title="Kỳ học" />} />
             <Route path="member-points" element={<MemberPointsPage />} />
             <Route path="leaderboard" element={<LeaderboardPage />} />

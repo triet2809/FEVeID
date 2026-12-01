@@ -13,6 +13,7 @@ import {
   Typography,
 } from "antd";
 import type { TableColumnsType } from "antd";
+import { Link } from "react-router";
 import { useMemo, useState } from "react";
 import { errorMessage } from "../../api/client";
 import type {
@@ -107,6 +108,8 @@ export function MemberListPage() {
       title: "Họ tên",
       dataIndex: "fullName",
       sorter: (a, b) => a.fullName.localeCompare(b.fullName, "vi"),
+      // Bấm tên → Personal Journey của người đó (HR và BCN đều xem được)
+      render: (_, member) => <Link to={`/app/members/${member.id}/journey`}>{member.fullName}</Link>,
     },
     { title: "Email", dataIndex: "email" },
     {

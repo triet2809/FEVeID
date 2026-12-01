@@ -6,6 +6,7 @@ import type {
   FinalizeEventRequest,
   StaffAssignmentRequest,
 } from "../api/types";
+import { JOURNEY_KEY } from "../journey/journeyQueries";
 import { POINTS_KEY } from "../points/pointQueries";
 import {
   eventRegistrationsKey,
@@ -110,6 +111,7 @@ export function useFinalizeEvent(id: number) {
       queryClient.invalidateQueries({ queryKey: eventRegistrationsKey(id) });
       queryClient.invalidateQueries({ queryKey: MY_REGISTRATIONS_KEY });
       queryClient.invalidateQueries({ queryKey: POINTS_KEY });
+      queryClient.invalidateQueries({ queryKey: JOURNEY_KEY }); // sự kiện vừa chốt hiện vào Journey của người tham gia
       message.success(`Đã chốt sự kiện, phát ${result.totalPoints} điểm`);
     },
     onError: (err) => message.error(errorMessage(err)),

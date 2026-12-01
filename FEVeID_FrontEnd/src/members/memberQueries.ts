@@ -8,6 +8,7 @@ import type {
 } from "../api/types";
 import { ROLE_LABELS } from "../auth/roles";
 import { ME_QUERY_KEY } from "../auth/useMe";
+import { JOURNEY_KEY } from "../journey/journeyQueries";
 import { MEMBER_STATUS_TAGS } from "./memberLabels";
 import {
   changeMemberRole,
@@ -56,6 +57,8 @@ export function useChangeMemberStatus() {
       queryClient.invalidateQueries({ queryKey: MEMBERS_KEY });
       // HR tự đổi trạng thái của chính mình → /me (dùng cho menu, hồ sơ) cũng đã cũ
       queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      // Journey có thêm một mốc "đổi trạng thái" (16.1)
+      queryClient.invalidateQueries({ queryKey: JOURNEY_KEY });
       message.success(
         `${member.fullName}: ${MEMBER_STATUS_TAGS[member.memberStatus].label}`,
       );
@@ -74,6 +77,7 @@ export function useChangeMemberRole() {
       changeMemberRole(vars.memberId, { role: vars.role }),
     onSuccess: (member) => {
       queryClient.invalidateQueries({ queryKey: MEMBERS_KEY });
+      queryClient.invalidateQueries({ queryKey: JOURNEY_KEY }); // mốc "đổi vai trò"
       message.success(`${member.fullName}: ${ROLE_LABELS[member.role]}`);
     },
     // vd 409 "CLB phải còn ít nhất một HR", "Không thể tự đổi vai trò của chính mình"
