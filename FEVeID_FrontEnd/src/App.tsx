@@ -20,6 +20,8 @@ import { MemberPointsPage } from "./pages/MemberPointsPage";
 import { MyEventsPage } from "./pages/MyEventsPage";
 import { MyPointsPage } from "./pages/MyPointsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { NotificationManagementPage } from "./pages/NotificationManagementPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ShopPage } from "./pages/ShopPage";
@@ -51,6 +53,9 @@ export default function App() {
           <Route path="my-events" element={<MyEventsPage />} />
           <Route path="points" element={<MyPointsPage />} />
           <Route path="shop" element={<ShopPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          {/* BCN + Trưởng/Phó ban: chức vụ trong ban không phải role nên không dùng RequireRole, trang tự kiểm tra */}
+          <Route path="notifications/manage" element={<NotificationManagementPage />} />
           {/* Mở từ link trong QR check-in (không có mục menu) */}
           <Route path="check-in" element={<CheckInPage />} />
 

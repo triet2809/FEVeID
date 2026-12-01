@@ -1,4 +1,5 @@
 import {
+  BellOutlined,
   CalendarOutlined,
   CarryOutOutlined,
   CrownOutlined,
@@ -7,6 +8,7 @@ import {
   GlobalOutlined,
   HistoryOutlined,
   LogoutOutlined,
+  NotificationOutlined,
   ScheduleOutlined,
   ShopOutlined,
   StarOutlined,
@@ -21,12 +23,15 @@ import type { AccountRole } from "../api/types";
 import { ROLE_GROUPS, ROLE_LABELS } from "../auth/roles";
 import { useLogout } from "../auth/useLogout";
 import { useCurrentUser } from "../auth/useMe";
+import { NotificationBell } from "../notifications/NotificationBell";
+import { usePosterInfo } from "../notifications/notificationQueries";
 
 type MenuEntry = {
   path: string;
   label: string;
   icon: ReactNode;
   roles: AccountRole[]; // role nào thấy mục này
+  posterOnly?: boolean; // chỉ người được đăng thông báo (BCN, Trưởng/Phó ban): chức vụ ban không phải role nên lọc riêng
 };
 
 // Danh sách mục menu của khu nội bộ. Thêm trang mới: thêm 1 dòng ở đây + 1 <Route> trong App.tsx
@@ -38,6 +43,8 @@ const MENU: MenuEntry[] = [
   { path: "/app/my-events", label: "Sự kiện của tôi", icon: <ScheduleOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/points", label: "Điểm của tôi", icon: <StarOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/shop", label: "Đổi quà", icon: <GiftOutlined />, roles: ROLE_GROUPS.all },
+  { path: "/app/notifications", label: "Thông báo", icon: <BellOutlined />, roles: ROLE_GROUPS.all },
+  { path: "/app/notifications/manage", label: "Đăng thông báo", icon: <NotificationOutlined />, roles: ROLE_GROUPS.all, posterOnly: true },
   // Ra khu công khai (PublicLayout, có nút "Khu thành viên" để quay lại)
   { path: "/events", label: "Sự kiện CLB", icon: <GlobalOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/members", label: "Thành viên", icon: <TeamOutlined />, roles: ROLE_GROUPS.memberManagers },
@@ -59,11 +66,12 @@ function selectedMenuKey(pathname: string): string {
 export function AppLayout() {
   const me = useCurrentUser();
   const logout = useLogout();
+  const poster = usePosterInfo();
   const navigate = useNavigate();
   const location = useLocation();
 
   // Lọc menu theo role rồi đổi sang dạng antd Menu cần ({ key, icon, label })
-  const items = MENU.filter((entry) => entry.roles.includes(me.role)).map((entry) => ({
+  const items = MENU.filter((entry) => entry.roles.includes(me.role) && (!entry.posterOnly || poster.canPost)).map((entry) => ({
     key: entry.path,
     icon: entry.icon,
     label: entry.label,
@@ -94,6 +102,7 @@ export function AppLayout() {
           }}
         >
           <Space>
+            <NotificationBell />
             <Typography.Text strong>{me.fullName}</Typography.Text>
             <Tag color="purple">{ROLE_LABELS[me.role]}</Tag>
             <Button icon={<LogoutOutlined />} onClick={logout}>
