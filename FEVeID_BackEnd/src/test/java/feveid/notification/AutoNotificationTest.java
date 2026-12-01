@@ -20,14 +20,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.event.EventListener;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -68,10 +67,12 @@ class AutoNotificationTest extends ApiTestSupport {
             this.jdbcTemplate = jdbcTemplate;
         }
 
-        // Chạy sau NotificationEventListener (cùng @EventListener, thứ tự thấp nhất) để thông báo đã được ghi
-        // rồi mới nổ: nếu rollback đúng thì cả thao tác nghiệp vụ lẫn thông báo đều biến mất
-        @EventListener
-        @Order(Ordered.LOWEST_PRECEDENCE)
+        // Phải chạy SAU NotificationEventListener để thông báo đã được ghi rồi mới nổ. Không dùng @EventListener + @Order:
+        // listener không gắn @Order mặc định cũng là LOWEST_PRECEDENCE, nên hai bên "hòa" và ai chạy trước chỉ phụ thuộc
+        // thứ tự Spring đăng ký bean (đã thử bỏ @Order, test vẫn xanh = dòng đó không có tác dụng).
+        // BEFORE_COMMIT: chạy ngay trước lúc commit, tức là luôn SAU mọi @EventListener thường (chúng chạy ngay lúc
+        // publishEvent), nhưng vẫn còn TRONG transaction → ném lỗi ở đây vẫn rollback cả nghiệp vụ lẫn thông báo
+        @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
         void on(MemberStatusChangedEvent event) {
             if (!fail) {
                 return;
@@ -425,7 +426,8 @@ class AutoNotificationTest extends ApiTestSupport {
     void listenerFailure_rollsBackBusinessChangeAndNotificationTogether() throws Exception {
         failingListener.fail = true;
 
-        // Listener thông báo (thứ tự mặc định) chạy TRƯỚC, ghi thông báo; listener phụ chạy sau và ném lỗi
+        // Listener thông báo (@EventListener) chạy ngay lúc publishEvent, ghi thông báo; listener phụ (BEFORE_COMMIT)
+        // chạy sau, lúc sắp commit, rồi ném lỗi
         patchStatus(an, "ACTIVE").andExpect(status().isInternalServerError());
 
         // 1) Lúc listener phụ chạy, thông báo đã nằm trong DB (thấy được qua cùng connection) → listener thông báo
