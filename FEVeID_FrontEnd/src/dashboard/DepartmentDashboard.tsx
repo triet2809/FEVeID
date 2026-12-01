@@ -11,7 +11,7 @@ export function DepartmentDashboard({ data }: { data: DepartmentDashboardRespons
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12}>
           <Card>
-            <Statistic title={`Thành viên ban ${data.departmentName}`} value={data.totalMembers} />
+            <Statistic title={`Thành viên (${data.departmentName})`} value={data.totalMembers} />
           </Card>
         </Col>
         <Col xs={24} sm={12}>
