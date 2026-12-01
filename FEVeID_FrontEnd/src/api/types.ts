@@ -75,3 +75,14 @@ export type DepartmentDashboardResponse = Schemas["DepartmentDashboardResponse"]
 export type ClubDashboardResponse = Schemas["ClubDashboardResponse"];
 export type DashboardEvent = Schemas["DashboardEvent"];
 export type MemberStatusCount = Schemas["MemberStatusCount"];
+
+// Thông báo (Bài 17.2)
+export type NotificationResponse = Schemas["NotificationResponse"];
+export type NotificationPageResponse = Schemas["NotificationPageResponse"];
+export type NotificationScope = NotificationResponse["scope"]; // CLUB | DEPARTMENT | PERSONAL
+export type NotificationCategory = NotificationResponse["category"]; // GENERAL | EVENT | POINTS | SHOP | MEMBER
+export type SentNotificationResponse = Schemas["SentNotificationResponse"];
+export type CreateNotificationRequest = Schemas["CreateNotificationRequest"];
+export type UpdateNotificationRequest = Schemas["UpdateNotificationRequest"];
+export type MarkReadRequest = Schemas["MarkReadRequest"];
+export type UnreadCountResponse = Schemas["UnreadCountResponse"];
