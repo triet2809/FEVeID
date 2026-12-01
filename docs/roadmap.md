@@ -37,7 +37,7 @@ Shop đổi quà, phát quà ở buổi tổng kết, Personal Journey, Dashboar
 - [x] Bảng xếp hạng điểm theo kỳ / trọn đời (Bài 15.6)
 - [x] Personal Journey: lịch sử ban, vai trò/trạng thái, sự kiện đã tham gia, timeline (Bài 16; danh hiệu chờ Awards)
 - [x] Dashboard cơ bản: của tôi / ban (Trưởng, Phó ban) / toàn CLB (HR, BCN) từ dữ liệu đã có (Bài 17.1; số liệu tuyển CTV, Ticket, Event Proposal, danh hiệu thêm khi có module)
-- [ ] Thông báo trong app + email
+- [ ] Thông báo trong app + email (backend + email xong ở Bài 17.2–17.4, #84, #85; còn giao diện 17.5)
 
 ## Giai đoạn 3 – Sự kiện có phí
 VietQR + webhook biến động số dư (SePay/Casso/PayOS – cần kiểm tra điều kiện), giữ chỗ có hạn, đối soát thủ công.
