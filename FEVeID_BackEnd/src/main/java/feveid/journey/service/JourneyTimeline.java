@@ -28,8 +28,14 @@ public final class JourneyTimeline {
         List<TimelineItem> items = new ArrayList<>();
         // 1. Gia nhập CLB
         items.add(TimelineItem.joined(joinedAt));
-        // 2. Mỗi lần ở một ban: luôn có cột mốc vào; đã rời (endDate có giá trị) thì thêm mốc rời
-        for(DepartmentStint stint : departments) {
+        // 2. Mỗi lần ở một ban: luôn có cột mốc vào; đã rời (endDate có giá trị) thì thêm mốc rời.
+        //    Duyệt theo đúng thứ tự thời gian thật (mỗi lúc chỉ ở 1 ban): bắt đầu sớm trước; cùng ngày bắt đầu thì
+        //    lần đã kết thúc trước lần còn mở → các mốc ban được thêm vào đúng thứ tự vào A, rời A, vào B
+        List<DepartmentStint> inOrder = departments.stream()
+                .sorted(Comparator.comparing(DepartmentStint::startDate)
+                        .thenComparing(DepartmentStint::endDate, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+        for(DepartmentStint stint : inOrder) {
             items.add(TimelineItem.departmentJoined(stint));
             if(stint.endDate() != null){
                 items.add(TimelineItem.departmentLeft(stint));
@@ -45,8 +51,10 @@ public final class JourneyTimeline {
         for(EventEntry event : events) {
             items.add(TimelineItem.event(event, vnDate(event.endedAt())));
         }
-        // 5. Cũ nhất trước, cùng ngày thì theo thứ tự khai báo của TimeLineKind
-        items.sort(Comparator.comparing(TimelineItem::date).thenComparing((TimelineItem::kind)));
+        // 5. Cũ nhất trước, cùng ngày thì theo sameDayRank của TimelineKind. List.sort là sort ỔN ĐỊNH (stable):
+        //    hai mốc bằng nhau (vd vào/rời ban cùng ngày, cùng hạng 3) giữ nguyên thứ tự đã thêm ở bước 2
+        items.sort(Comparator.comparing(TimelineItem::date)
+                .thenComparingInt(item -> item.kind().sameDayRank()));
         return items;
     }
 

@@ -72,6 +72,39 @@ class JourneyTimelineTest {
     }
 
     @Test
+    void joinedAndLeftTheSameDepartmentOnTheSameDay_joinedComesFirst() {
+        // Tìm ra khi bấm thử 16.3: HR gán nhầm ban rồi chuyển ngay trong ngày → từng hiện "rời" trước "vào"
+        DepartmentStint wrong = stint("Truyền thông", DepartmentPosition.MEMBER, "2026-10-01", "2026-10-01");
+        DepartmentStint fixed = stint("Sự kiện", DepartmentPosition.VICE_LEADER, "2026-10-01", null);
+
+        List<TimelineItem> timeline = JourneyTimeline.build(JOINED_AT, List.of(fixed, wrong), List.of(), List.of());
+
+        assertThat(timeline).extracting(TimelineItem::kind, TimelineItem::departmentName).containsExactly(
+                tuple(JOINED, null),
+                tuple(DEPARTMENT_JOINED, "Truyền thông"),
+                tuple(DEPARTMENT_LEFT, "Truyền thông"),
+                tuple(DEPARTMENT_JOINED, "Sự kiện"));
+    }
+
+    @Test
+    void severalTransfersInOneDay_followRealOrder() {
+        // A (từ 10/09) → X (chỉ trong ngày 01/10) → B (từ 01/10): rời A, vào X, rời X, vào B
+        DepartmentStint a = stint("A", DepartmentPosition.MEMBER, "2026-09-10", "2026-10-01");
+        DepartmentStint x = stint("X", DepartmentPosition.MEMBER, "2026-10-01", "2026-10-01");
+        DepartmentStint b = stint("B", DepartmentPosition.LEADER, "2026-10-01", null);
+
+        List<TimelineItem> timeline = JourneyTimeline.build(JOINED_AT, List.of(b, x, a), List.of(), List.of());
+
+        assertThat(timeline).extracting(TimelineItem::kind, TimelineItem::departmentName).containsExactly(
+                tuple(JOINED, null),
+                tuple(DEPARTMENT_JOINED, "A"),
+                tuple(DEPARTMENT_LEFT, "A"),
+                tuple(DEPARTMENT_JOINED, "X"),
+                tuple(DEPARTMENT_LEFT, "X"),
+                tuple(DEPARTMENT_JOINED, "B"));
+    }
+
+    @Test
     void initialValues_areSkipped_realChangesAreKept() {
         List<ChangeEntry> changes = List.of(
                 change(MemberChangeType.ROLE, null, "MEMBER", "2026-09-05T02:00:00Z"),   // lúc tạo tài khoản
