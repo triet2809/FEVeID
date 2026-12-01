@@ -10,6 +10,7 @@ import feveid.point.dto.PointSummaryResponse;
 import feveid.point.dto.PointTransactionResponse;
 import feveid.point.entity.PointTransaction;
 import feveid.point.enums.PointTransactionType;
+import feveid.point.events.PointsAdjustedEvent;
 import feveid.point.repository.PointTransactionRepository;
 import feveid.point.repository.PointTransactionRepository.LeaderboardRow;
 import feveid.point.service.PointService;
@@ -17,6 +18,7 @@ import feveid.term.entity.Term;
 import feveid.term.repository.TermRepository;
 import feveid.term.service.TermService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +42,7 @@ public class PointServiceImpl implements PointService {
     private final TermRepository termRepository;
     private final TermService termService;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -107,7 +110,11 @@ public class PointServiceImpl implements PointService {
                 .reason(request.reason())
                 .createdBy(staff)
                 .build();
-        return PointTransactionResponse.from(pointTransactionRepository.save(transaction));
+        PointTransactionResponse response = PointTransactionResponse.from(pointTransactionRepository.save(transaction));
+        // Phát ở cuối, sau khi đã qua kiểm tra số dư (409 ở bước 4 thì không phát)
+        eventPublisher.publishEvent(new PointsAdjustedEvent(member.getId(), request.amount(), request.reason(),
+                term.getName(), staff.getId()));
+        return response;
     }
 
     @Override

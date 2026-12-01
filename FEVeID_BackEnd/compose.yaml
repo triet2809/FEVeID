@@ -23,6 +23,7 @@ services:
       env_file: .env
       environment: # "postgres" = tên service ở trong; 5432 = cổng BÊN TRONG container postegres
         SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/FEVeID
+        MAIL_HOST: mailpit   # trong mạng Docker, "localhost" là chính container backend → gọi Mailpit bằng tên service
       depends_on:
             postgres:
               condition: service_healthy   # chờ pg_isready báo OK rồi mới chạy backend
@@ -36,5 +37,14 @@ services:
       - backend
     ports:
       - "8088:80"
+
+  # Bưu điện giả cho máy dev (Bài 17.4): nhận mọi email backend gửi nhưng KHÔNG chuyển đi đâu.
+  # Xem thư ở http://localhost:8025. Backend chạy trong IntelliJ gửi tới localhost:1025 (mặc định application.properties)
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: feveid-mailpit
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # giao diện web
 volumes:
   feveid-pgdata:

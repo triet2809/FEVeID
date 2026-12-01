@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,15 +25,16 @@ public class DepartmentMembershipController {
     @PutMapping("/api/members/{memberId}/department")
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Gán/chuyển ban/chuyển đổi chức vụ", description = "Đóng ban hiện tại (nếu có) và mở ban mới. Gửi lại đúng ban + chức vụ hiện tại thì không đổi gì")
-    public ResponseEntity<MembershipResponse> assign(@PathVariable Long memberId, @Valid @RequestBody AssignDepartmentRequest request){
-        return ResponseEntity.ok(membershipService.assign(memberId, request));
+    public ResponseEntity<MembershipResponse> assign(@PathVariable Long memberId, @Valid @RequestBody AssignDepartmentRequest request,
+                                                     Authentication authentication){
+        return ResponseEntity.ok(membershipService.assign(memberId, request, authentication.getName()));
     }
 
     @DeleteMapping("/api/members/{memberId}/department")
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Rút thành viên khỏi ban")
-    public ResponseEntity<Void> remove(@PathVariable Long memberId){
-        membershipService.remove(memberId);
+    public ResponseEntity<Void> remove(@PathVariable Long memberId, Authentication authentication){
+        membershipService.remove(memberId, authentication.getName());
         return ResponseEntity.noContent().build();
     }
     @GetMapping("/api/departments/{departmentId}/members")

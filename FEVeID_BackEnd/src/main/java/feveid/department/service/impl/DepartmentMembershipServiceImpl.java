@@ -8,6 +8,7 @@ import feveid.department.dto.MembershipResponse;
 import feveid.department.entity.Department;
 import feveid.department.entity.DepartmentMembership;
 import feveid.department.enums.DepartmentPosition;
+import feveid.department.events.MemberDepartmentChangedEvent;
 import feveid.department.repository.DepartmentMembershipRepository;
 import feveid.department.repository.DepartmentRepository;
 import feveid.department.service.DepartmentMembershipService;
@@ -15,6 +16,7 @@ import feveid.member.entity.Member;
 import feveid.member.enums.MemberStatus;
 import feveid.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,10 +32,11 @@ public class DepartmentMembershipServiceImpl implements DepartmentMembershipServ
     private final DepartmentMembershipRepository membershipRepository;
     private final DepartmentRepository departmentRepository;
     private final MemberRepository memberRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional
-    public MembershipResponse assign(Long memberId, AssignDepartmentRequest request) {
+    public MembershipResponse assign(Long memberId, AssignDepartmentRequest request, String actorEmail) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy thành viên"));
         Department department = departmentRepository.findById(request.departmentId())
@@ -66,15 +69,27 @@ public class DepartmentMembershipServiceImpl implements DepartmentMembershipServ
                 .department(department)
                 .position(request.position())
                 .build());
+        // Phát ở cuối: gửi lại đúng ban + chức vụ cũ đã return sớm ở trên nên không phát gì
+        eventPublisher.publishEvent(new MemberDepartmentChangedEvent(memberId,
+                current.map(old -> old.getDepartment().getName()).orElse(null),
+                current.map(DepartmentMembership::getPosition).orElse(null),
+                department.getName(), request.position(), actorIdOf(actorEmail)));
         return MembershipResponse.from(saved);
     }
 
     @Override
     @Transactional
-    public void remove(Long memberId) {
+    public void remove(Long memberId, String actorEmail) {
         DepartmentMembership current = membershipRepository.findByMemberIdAndEndDateIsNull(memberId)
                 .orElseThrow(() -> new NotFoundException("Thành viên chưa thuộc ban nào"));
         current.setEndDate(LocalDate.now());
+        eventPublisher.publishEvent(new MemberDepartmentChangedEvent(memberId,
+                current.getDepartment().getName(), current.getPosition(), null, null, actorIdOf(actorEmail)));
+    }
+
+    // Người thao tác (HR) để listener không báo cho chính họ khi họ tự gán ban cho mình
+    private Long actorIdOf(String actorEmail) {
+        return memberRepository.findByAccountEmail(actorEmail).map(Member::getId).orElse(null);
     }
 
     @Override

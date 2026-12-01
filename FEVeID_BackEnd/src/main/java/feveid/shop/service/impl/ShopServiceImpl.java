@@ -13,12 +13,14 @@ import feveid.shop.dto.ShopResponse;
 import feveid.shop.entity.Redemption;
 import feveid.shop.entity.Reward;
 import feveid.shop.enums.RedemptionStatus;
+import feveid.shop.events.RedemptionCancelledByStaffEvent;
 import feveid.shop.repository.RedemptionRepository;
 import feveid.shop.repository.RewardRepository;
 import feveid.shop.service.ShopService;
 import feveid.term.entity.Term;
 import feveid.term.repository.TermRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +49,7 @@ public class ShopServiceImpl implements ShopService {
     private final RedemptionRepository redemptionRepository;
     private final PointTransactionRepository pointTransactionRepository;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     // LÕI 15.3 – CHỦ DỰ ÁN TỰ VIẾT. Thứ tự giống PointServiceImpl.adjust + RegistrationServiceImpl.register:
     // khóa -> kiểm tra -> ghi. Chạy RedemptionTest để biết xong chưa (22 test, gồm 4 test đồng thời race_*)
@@ -143,6 +146,11 @@ public class ShopServiceImpl implements ShopService {
                 .type(PointTransactionType.REFUND)
                 .redemption(redemption)
                 .build());
+        // Chỉ báo khi người khác (HR/BCN) hủy giúp: chủ lượt tự hủy thì họ đã biết rồi
+        if (!isOwner) {
+            eventPublisher.publishEvent(new RedemptionCancelledByStaffEvent(redemption.getId(),
+                    redemption.getMember().getId(), reward.getName(), redemption.getPointsSpent()));
+        }
         return RedemptionResponse.from(redemption);
     }
 

@@ -44,4 +44,8 @@ public interface NotificationService {
     // thì không tạo gì. Chạy trong transaction của người gọi: người gọi rollback thì thông báo cũng không có
     void notifyMembers(Collection<Long> memberIds, NotificationCategory category, String title, String body,
                        String link, boolean important);
+
+    // Tạo một thông báo CLUB do hệ thống gửi tới mọi thành viên chưa bị loại (vd công bố sự kiện mới). Dùng lại đúng
+    // câu INSERT ... SELECT của thông báo toàn CLB do BCN đăng, nên "mọi thành viên chưa bị loại" chỉ định nghĩa ở một chỗ
+    void notifyClub(NotificationCategory category, String title, String body, String link, boolean important);
 }

@@ -8,11 +8,13 @@ import feveid.member.repository.MemberRepository;
 import feveid.shop.dto.RedemptionResponse;
 import feveid.shop.entity.Redemption;
 import feveid.shop.enums.RedemptionStatus;
+import feveid.shop.events.RedemptionDeliveredEvent;
 import feveid.shop.repository.RedemptionRepository;
 import feveid.shop.service.RedemptionManagementService;
 import feveid.term.entity.Term;
 import feveid.term.repository.TermRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,7 @@ public class RedemptionManagementServiceImpl implements RedemptionManagementServ
     private final TermRepository termRepository;
     private final MemberRepository memberRepository;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -67,6 +70,8 @@ public class RedemptionManagementServiceImpl implements RedemptionManagementServ
         redemption.setStatus(RedemptionStatus.DELIVERED);
         redemption.setDeliveredAt(clock.instant());
         redemption.setDeliveredBy(staff);
+        eventPublisher.publishEvent(new RedemptionDeliveredEvent(redemption.getId(), redemption.getMember().getId(),
+                redemption.getReward().getName(), staff.getId()));
         return RedemptionResponse.from(redemption);
     }
 
