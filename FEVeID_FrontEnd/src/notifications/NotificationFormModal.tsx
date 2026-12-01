@@ -42,12 +42,15 @@ export function NotificationFormModal({ poster, notification, open, onClose }: P
       save.mutate({ id: notification.id, request: common });
       return;
     }
-    // Trưởng/Phó ban: backend chỉ nhận đúng [ban của mình]; id lấy từ chức vụ thật, không từ ô nhập
+    // Trưởng/Phó ban: backend chỉ nhận đúng [ban của mình]; id lấy từ chức vụ thật, không từ ô nhập.
+    // Form của Trưởng/Phó ban không có ô "scope" mà onFinish chỉ trả giá trị của ô có Form.Item name
+    // (initialValues của ô không tồn tại bị bỏ) → values.scope là undefined, phải tự điền DEPARTMENT
+    const scope = poster.isPresident ? values.scope : "DEPARTMENT";
     const request: CreateNotificationRequest = {
       ...common,
-      scope: values.scope,
+      scope,
       departmentIds:
-        values.scope === "CLUB" ? [] : poster.isPresident ? (values.departmentIds ?? []) : [poster.managedDepartment!.id],
+        scope === "CLUB" ? [] : poster.isPresident ? (values.departmentIds ?? []) : [poster.managedDepartment!.id],
     };
     save.mutate({ request });
   }

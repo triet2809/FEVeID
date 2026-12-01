@@ -30,7 +30,8 @@ export function DashboardPage() {
   if (isManager) {
     tabs.push({
       key: "department",
-      label: `Ban ${mine.data?.department?.departmentName}`,
+      // Tên ban đã có sẵn chữ "Ban" (vd "Ban Truyền thông") nên không ghép thêm
+      label: mine.data?.department?.departmentName,
       children: render(department, (data) => <DepartmentDashboard data={data} />),
     });
   }

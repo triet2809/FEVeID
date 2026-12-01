@@ -14,6 +14,14 @@ export function NotificationsPage() {
   const [page, setPage] = useState(1); // antd Pagination đếm từ 1, backend đếm từ 0
   const notifications = useMyNotifications(unreadOnly, page - 1, PAGE_SIZE);
   const unreadCount = useUnreadCount();
+
+  // Ở tab "Chưa đọc", đọc hết các dòng của trang cuối thì trang đó không còn (vd đang ở trang 3, chỉ còn 2 trang)
+  // → lùi về trang cuối còn lại. Đổi state ngay trong lúc render (React cho phép khi có điều kiện dừng) thay vì
+  // useEffect để khỏi vẽ một lần danh sách trống. Bỏ qua dữ liệu tạm của trang trước (isPlaceholderData)
+  const totalPages = notifications.data?.totalPages ?? 0;
+  if (!notifications.isPlaceholderData && totalPages > 0 && page > totalPages) {
+    setPage(totalPages);
+  }
   const markRead = useMarkRead();
   const markAllRead = useMarkAllRead();
   const openNotification = useOpenNotification();

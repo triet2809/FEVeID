@@ -11,7 +11,7 @@ export function MyDashboard({ data }: { data: MyDashboardResponse }) {
     <Flex vertical gap={16}>
       <Typography.Text type="secondary">
         {data.department
-          ? `Ban ${data.department.departmentName} · ${POSITION_LABELS[data.department.position]}`
+          ? `${data.department.departmentName} ·${POSITION_LABELS[data.department.position]}`
           : "Bạn chưa thuộc ban nào"}
       </Typography.Text>
 
