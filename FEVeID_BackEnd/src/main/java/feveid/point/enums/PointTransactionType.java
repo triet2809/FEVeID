@@ -13,4 +13,7 @@ public enum PointTransactionType {
 
     // Tiêu điểm/hoàn điểm ở shop KHÔNG tính vào tổng điểm trọn đời (requirements 11.2: chỉ tính điểm kiếm được)
     public static final Set<PointTransactionType> SHOP = Set.of(REDEEM, REFUND);
+
+    // Điểm từ sự kiện (phát khi chốt): mỗi dòng = một lần tham gia sự kiện trong Personal Journey (Bài 16)
+    public static final Set<PointTransactionType> EVENT = Set.of(ORGANIZE, SUPPORT, ATTEND);
 }
