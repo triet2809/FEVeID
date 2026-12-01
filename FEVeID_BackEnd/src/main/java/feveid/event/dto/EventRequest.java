@@ -3,9 +3,11 @@ package feveid.event.dto;
 import feveid.event.enums.EventVisibility;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -37,11 +39,20 @@ public record EventRequest(
         Instant registrationClosesAt,
 
         // Người phụ trách, có thể gán sau (BCN chọn leader khi đã có team)
-        Long ownerMemberId
+        Long ownerMemberId,
+
+        // Giá vé theo đồng (Bài 18.1). Không gửi / 0 = miễn phí. Trần 10 triệu chặn gõ thừa số 0
+        @PositiveOrZero
+        @Max(10_000_000)
+        Long price
 ) {
     public EventRequest {
         if (name != null) {
             name = name.trim();
+        }
+        // Long chứ không phải long: field nguyên thủy mà body không gửi thì Jackson 3 trả 400 (gotcha 17.2)
+        if (price == null) {
+            price = 0L;
         }
     }
 

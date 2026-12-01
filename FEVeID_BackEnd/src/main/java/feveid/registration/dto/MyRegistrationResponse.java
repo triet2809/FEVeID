@@ -3,6 +3,8 @@ package feveid.registration.dto;
 import feveid.event.entity.Event;
 import feveid.event.enums.EventStatus;
 import feveid.event.enums.PhaseKind;
+import feveid.payment.config.PaymentSettings;
+import feveid.payment.dto.PaymentInstructions;
 import feveid.registration.entity.Registration;
 import feveid.registration.enums.RegistrationStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,7 +19,11 @@ public record MyRegistrationResponse(
         Instant cancelledAt,
         // Đăng ký còn hiệu lực và sự kiện còn mở đăng ký -> hiện nút "Hủy đăng ký"
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) boolean cancellable,
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) EventSummary event
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) EventSummary event,
+        // Giá vé lúc đăng ký; null = miễn phí
+        Long amount,
+        // Chỉ có khi đang PENDING_PAYMENT: mở lại QR từ "Sự kiện của tôi" nếu lỡ đóng trang
+        PaymentInstructions payment
 ) {
     public record EventSummary(
             @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long id,
@@ -32,7 +38,8 @@ public record MyRegistrationResponse(
     ) {
     }
 
-    public static MyRegistrationResponse from(Registration registration, EventStatus eventStatus, boolean cancellable) {
+    public static MyRegistrationResponse from(Registration registration, EventStatus eventStatus, boolean cancellable,
+                                              PaymentSettings paymentSettings) {
         Event event = registration.getEvent();
         return new MyRegistrationResponse(
                 registration.getId(),
@@ -47,7 +54,10 @@ public record MyRegistrationResponse(
                         event.getLocation(),
                         eventStatus,
                         event.firstStartOf(PhaseKind.ONGOING),
-                        event.firstStartOf(PhaseKind.COMPLETED))
+                        event.firstStartOf(PhaseKind.COMPLETED)),
+                registration.getAmount(),
+                registration.getStatus() == RegistrationStatus.PENDING_PAYMENT
+                        ? PaymentInstructions.of(registration, paymentSettings) : null
         );
     }
 }

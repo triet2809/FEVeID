@@ -43,6 +43,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EventServiceImpl implements EventService {
 
+    public static final String PRICE_LOCKED = "Đã có người đăng ký, không thể đổi giá vé";
+
     private final EventRepository eventRepository;
     private final MemberRepository memberRepository;
     private final Clock clock;
@@ -81,6 +83,12 @@ public class EventServiceImpl implements EventService {
         ensureScheduleEditable(event, now);
         if (event.getPublication() == EventPublication.PUBLISHED && request.registrationOpensAt() == null) {
             throw new BadRequestException("Sự kiện đã công bố phải có giờ mở/đóng đăng ký");
+        }
+        // Đổi giá khi đã có người giữ chỗ: người đăng ký lúc miễn phí thành vé có phí chưa trả (hoặc ngược lại)
+        // -> chỉ cho đổi khi chưa ai còn đăng ký hiệu lực
+        if (request.price() != event.getPrice()
+                && registrationRepository.countByEventIdAndStatusIn(id, RegistrationStatus.ACTIVE) > 0) {
+            throw new ConflictException(PRICE_LOCKED);
         }
         applyInfo(event, request);
         // Không cần gọi save(): event lấy từ DB trong transaction nên là "managed",
@@ -268,6 +276,7 @@ public class EventServiceImpl implements EventService {
         event.setPubliclyListed(request.visibility() == EventVisibility.PUBLIC
                 || Boolean.TRUE.equals(request.publiclyListed()));
         event.setCapacity(request.capacity());
+        event.setPrice(request.price());
         event.setRegistrationOpensAt(request.registrationOpensAt());
         event.setRegistrationClosesAt(request.registrationClosesAt());
         event.setOwner(findMember(request.ownerMemberId()));

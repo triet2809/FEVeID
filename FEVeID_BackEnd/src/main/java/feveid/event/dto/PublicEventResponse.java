@@ -27,6 +27,8 @@ public record PublicEventResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant endsAt,
         // null = không giới hạn
         Integer capacity,
+        // Giá vé theo đồng, 0 = miễn phí
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long price,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant registrationOpensAt,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant registrationClosesAt,
         // Đang trong giờ mở đăng ký và sự kiện chưa kết thúc. Chưa xét số chỗ còn lại (Bài 11.2)
@@ -48,6 +50,7 @@ public record PublicEventResponse(
                 event.firstStartOf(PhaseKind.ONGOING),
                 event.firstStartOf(PhaseKind.COMPLETED),
                 event.getCapacity(),
+                event.getPrice(),
                 event.getRegistrationOpensAt(),
                 event.getRegistrationClosesAt(),
                 registrationOpen,

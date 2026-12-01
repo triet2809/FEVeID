@@ -30,6 +30,8 @@ public record EventResponse(
         Instant startsAt,
         Instant endsAt,
         Integer capacity,
+        // Giá vé theo đồng, 0 = miễn phí
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long price,
         Instant registrationOpensAt,
         Instant registrationClosesAt,
         OwnerRef owner,
@@ -58,6 +60,7 @@ public record EventResponse(
                 event.firstStartOf(PhaseKind.ONGOING),
                 event.firstStartOf(PhaseKind.COMPLETED),
                 event.getCapacity(),
+                event.getPrice(),
                 event.getRegistrationOpensAt(),
                 event.getRegistrationClosesAt(),
                 event.getOwner() == null ? null
