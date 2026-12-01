@@ -235,6 +235,20 @@ public class NotificationServiceImpl implements NotificationService {
         recipientRepository.insertForMembers(notification.getId(), existing);
     }
 
+    @Override
+    @Transactional
+    public void notifyClub(NotificationCategory category, String title, String body, String link, boolean important) {
+        Notification notification = notificationRepository.save(Notification.builder()
+                .scope(NotificationScope.CLUB)
+                .category(Objects.requireNonNull(category))
+                .title(title)
+                .body(body)
+                .link(link)
+                .important(important)
+                .build());   // createdBy = null: hệ thống gửi
+        recipientRepository.insertForClub(notification.getId());
+    }
+
     // ---------- dùng chung ----------
 
     private Member findMember(String email) {

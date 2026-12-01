@@ -12,6 +12,8 @@ import feveid.event.dto.PhaseRequest;
 import feveid.event.dto.PhaseScheduleRequest;
 import feveid.event.entity.Event;
 import feveid.event.entity.EventPhase;
+import feveid.event.events.EventCancelledEvent;
+import feveid.event.events.EventPublishedEvent;
 import feveid.event.enums.EventPublication;
 import feveid.event.enums.EventStatus;
 import feveid.event.enums.EventVisibility;
@@ -24,8 +26,11 @@ import feveid.event.schedule.PhaseSlot;
 import feveid.event.service.EventService;
 import feveid.member.entity.Member;
 import feveid.member.repository.MemberRepository;
+import feveid.registration.enums.RegistrationStatus;
+import feveid.registration.repository.RegistrationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +47,8 @@ public class EventServiceImpl implements EventService {
     private final MemberRepository memberRepository;
     private final Clock clock;
     private final ImageStorage imageStorage;
+    private final RegistrationRepository registrationRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -154,6 +161,8 @@ public class EventServiceImpl implements EventService {
             throw new BadRequestException("Giờ đóng đăng ký không được sau giờ kết thúc sự kiện");
         }
         event.setPublication(EventPublication.PUBLISHED);
+        // Phát ở cuối, sau khi mọi kiểm tra lịch đã qua (400/409 ở trên thì không phát gì)
+        eventPublisher.publishEvent(new EventPublishedEvent(event.getId(), event.getName()));
         return toResponse(event, now);
     }
 
@@ -170,6 +179,9 @@ public class EventServiceImpl implements EventService {
             throw new ConflictException("Sự kiện đã kết thúc, không thể hủy");
         }
         event.setPublication(EventPublication.CANCELLED);  // vĩnh viễn: không có API nào đổi ngược lại
+        // Người đã đăng ký (còn hiệu lực) cần biết sự kiện bị hủy; khách không có tài khoản nên bị bỏ qua
+        eventPublisher.publishEvent(new EventCancelledEvent(event.getId(), event.getName(),
+                registrationRepository.findMemberIdsByEventIdAndStatusIn(event.getId(), RegistrationStatus.ACTIVE)));
         return toResponse(event, now);
     }
 

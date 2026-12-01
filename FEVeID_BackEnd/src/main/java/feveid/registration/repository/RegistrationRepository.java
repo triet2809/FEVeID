@@ -53,6 +53,14 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     // Khách đã check-in: có mặt nhưng không có tài khoản nên không được điểm
     long countByEventIdAndStatusAndMemberIsNull(Long eventId, RegistrationStatus status);
 
+    // Thành viên (có tài khoản) còn đăng ký hiệu lực ở một sự kiện, để báo khi sự kiện bị hủy. Khách (member null) bỏ qua
+    @Query("""
+            SELECT DISTINCT r.member.id FROM Registration r
+            WHERE r.event.id = :eventId AND r.member IS NOT NULL AND r.status IN :statuses
+            """)
+    List<Long> findMemberIdsByEventIdAndStatusIn(@Param("eventId") Long eventId,
+                                                 @Param("statuses") Collection<RegistrationStatus> statuses);
+
     // CONFIRMED mà chưa check-in -> NO_SHOW (requirements 6.1). 1 câu UPDATE cho cả sự kiện, chạy ngay khi gọi.
     // flushAutomatically: ghi các thay đổi đang chờ (điểm, finalized_at) xuống DB trước câu UPDATE này
     @Modifying(flushAutomatically = true)

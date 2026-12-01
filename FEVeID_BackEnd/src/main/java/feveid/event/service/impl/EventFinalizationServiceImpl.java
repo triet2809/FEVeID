@@ -9,6 +9,8 @@ import feveid.event.dto.FinalizationResponse.Person;
 import feveid.event.dto.FinalizeEventRequest;
 import feveid.event.entity.Event;
 import feveid.event.entity.EventStaff;
+import feveid.event.events.EventFinalizedEvent;
+import feveid.event.events.EventFinalizedEvent.PointAward;
 import feveid.event.enums.EventStatus;
 import feveid.event.enums.PhaseKind;
 import feveid.event.enums.StaffRole;
@@ -31,6 +33,7 @@ import feveid.term.enums.TermSeason;
 import feveid.term.repository.TermRepository;
 import feveid.term.service.TermService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,6 +69,7 @@ public class EventFinalizationServiceImpl implements EventFinalizationService {
     private final TermService termService;
     private final PointRules pointRules;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -124,7 +128,14 @@ public class EventFinalizationServiceImpl implements EventFinalizationService {
         event.setFinalizedBy(staff);
         registrationRepository.markNoShow(eventId);
 
-        return resultOf(event);
+        FinalizationResponse result = resultOf(event);
+        // Phát sự kiện CUỐI CÙNG, khi mọi kiểm tra và mọi lần ghi đã xong: lỗi ở các bước trên (409, 400) thì không
+        // ai nhận thông báo. Listener chạy ngay đây, cùng transaction nên rollback thì thông báo cũng mất.
+        // Vai trò + điểm lấy từ chính các dòng sổ cái vừa ghi, không tính lại
+        eventPublisher.publishEvent(new EventFinalizedEvent(eventId, event.getName(), rows.stream()
+                .map(row -> new PointAward(row.getMember().getId(), row.getType(), row.getAmount()))
+                .toList()));
+        return result;
     }
 
     // ---------- Xem trước (chưa chốt) ----------

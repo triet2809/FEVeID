@@ -7,7 +7,7 @@ import feveid.department.dto.MembershipResponse;
 import java.util.List;
 
 public interface DepartmentMembershipService {
-    MembershipResponse assign(Long memberId, AssignDepartmentRequest request);
-    void remove(Long memberId);
+    MembershipResponse assign(Long memberId, AssignDepartmentRequest request, String actorEmail);
+    void remove(Long memberId, String actorEmail);
     List<DepartmentMemberResponse> getCurrentMembers(Long departmentId);
 }

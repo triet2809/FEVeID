@@ -12,11 +12,14 @@ import feveid.member.dto.ChangeMemberStatusRequest;
 import feveid.member.dto.MemberResponse;
 import feveid.member.dto.UpdateMyProfileRequest;
 import feveid.member.entity.Member;
+import feveid.member.events.MemberRoleChangedEvent;
+import feveid.member.events.MemberStatusChangedEvent;
 import feveid.member.enums.MemberStatus;
 import feveid.member.repository.MemberRepository;
 import feveid.member.service.MemberHistory;
 import feveid.member.service.MemberService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +33,7 @@ public class MemberServiceImpl implements MemberService {
     private final DepartmentMembershipRepository membershipRepository;
     private final AccountRepository accountRepository;
     private final MemberHistory memberHistory;
+    private final ApplicationEventPublisher eventPublisher;
 
 
     @Override
@@ -88,7 +92,8 @@ public class MemberServiceImpl implements MemberService {
     }
     member.setMemberStatus(target);
     // Ô member_status bị ghi đè → ghi thêm 1 dòng lịch sử để Personal Journey còn biết trạng thái cũ
-    memberHistory.recordStatus(member, current, target, findByEmail(actorEmail));
+    Member actor = findByEmail(actorEmail);
+    memberHistory.recordStatus(member, current, target, actor);
     // Disqualify = rời CLB -> Khóa đăng nhập luôn (login chặn DISABLE)
         if (target == MemberStatus.DISQUALIFIED){
             member.getAccount().setAccountStatus(AccountStatus.DISABLED);
@@ -97,6 +102,8 @@ public class MemberServiceImpl implements MemberService {
                     .ifPresent(m -> m.setEndDate(LocalDate.now()));
         }
         //Không cần save(): member và account đều đang được quản lý trong transaction (dirty checking)
+        // Phát sự kiện ở cuối, sau khi luật chuyển trạng thái đã qua (sai luật thì đã ném 409 ở trên)
+        eventPublisher.publishEvent(new MemberStatusChangedEvent(id, current, target, actor.getId()));
         return MemberResponse.from(member);
     }
 
@@ -129,6 +136,7 @@ public class MemberServiceImpl implements MemberService {
         AccountRole previous = account.getRole();
         account.setRole(target);
         memberHistory.recordRole(member, previous, target, findByEmail(actorEmail));
+        eventPublisher.publishEvent(new MemberRoleChangedEvent(id, previous, target));
         return MemberResponse.from(member);
     }
 
