@@ -26,6 +26,7 @@ Chủ dự án là sinh viên năm 3, đây là dự án thật đầu tiên. M�
 - Trước khi chạy test: yêu cầu **đoán trước** kết quả (xanh/đỏ, status code); sau đó giải thích kết quả thật.
 - Claude **không sửa code/config của dự án** trừ khi được nhờ cụ thể. Sửa docs, chạy lệnh chỉ đọc để chẩn đoán thì được.
 - Luôn **kiểm tra trạng thái git/GitHub thật** trước khi coi một bước là xong.
+- **Không để lại git worktree** (chốt 02/12): Claude làm trong worktree ở scratchpad thì xong việc (đã commit + push) phải gỡ ngay: gỡ junction `node_modules` bằng `rmdir` (KHÔNG xóa đệ quy, sẽ xóa luôn `node_modules` thật), rồi `git worktree remove` + `git worktree prune`; dừng luôn Postgres/backend/Vite tạm.
 - **Từ Bài 9 (chốt 23/11/2026), chia việc theo độ mới:**
   1. *Mẫu đã quen* (CRUD, DTO, migration, repository, trang danh sách/form giống trang đã làm): Claude viết code trên nhánh; chủ dự án đọc theo "bản đồ luồng" (bước nào chạy ở file:dòng nào) và trả lời 2–3 câu hỏi kiểm tra hiểu trước khi merge.
   2. *Kiến thức mới* (VietQR + webhook, QR check-in HMAC, job hết hạn giữ chỗ, upload ảnh): học trước (giải thích + sơ đồ + thử nhỏ trong playground) → viết test trước → chủ dự án tự viết phần lõi (20–60 dòng quyết định), Claude viết phần khung.
