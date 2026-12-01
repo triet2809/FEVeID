@@ -69,6 +69,23 @@ public interface PointTransactionRepository extends JpaRepository<PointTransacti
             """)
     List<LeaderboardRow> leaderboardLifetime(@Param("excluded") Collection<PointTransactionType> excluded);
 
+    // Dashboard ban: bao nhiêu người (trong danh sách) có tham gia ít nhất 1 sự kiện đã chốt của kỳ.
+    // DISTINCT: một người tham gia 3 sự kiện vẫn chỉ đếm 1
+    @Query("""
+            SELECT COUNT(DISTINCT t.member.id) FROM PointTransaction t
+            WHERE t.term.id = :termId AND t.type IN :types AND t.member.id IN :memberIds
+            """)
+    long countMembersWithTypeInTerm(@Param("memberIds") Collection<Long> memberIds,
+                                    @Param("termId") Long termId,
+                                    @Param("types") Collection<PointTransactionType> types);
+
+    // Dashboard ban: hoạt động gần đây = các dòng điểm sự kiện mới ghi nhất của thành viên ban.
+    // Chỉ JOIN quan hệ ManyToOne (member, event): JOIN thêm danh sách (event.phases) mà kèm giới hạn Top10
+    // thì Hibernate phải tải hết rồi cắt trong bộ nhớ
+    @EntityGraph(attributePaths = {"member", "event"})
+    List<PointTransaction> findTop10ByMemberIdInAndTypeInOrderByCreatedAtDescIdDesc(
+            Collection<Long> memberIds, Collection<PointTransactionType> types);
+
     // Projection: Spring Data tạo object có các getter này từ các cột "AS ..."
     interface LeaderboardRow {
         Long getMemberId();
