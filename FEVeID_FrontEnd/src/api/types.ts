@@ -86,3 +86,6 @@ export type CreateNotificationRequest = Schemas["CreateNotificationRequest"];
 export type UpdateNotificationRequest = Schemas["UpdateNotificationRequest"];
 export type MarkReadRequest = Schemas["MarkReadRequest"];
 export type UnreadCountResponse = Schemas["UnreadCountResponse"];
+
+// Danh sách ban (dùng khi đăng thông báo theo ban)
+export type DepartmentResponse = Schemas["DepartmentResponse"];
