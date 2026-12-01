@@ -26,22 +26,28 @@ public final class JourneyTimeline {
                                            List<ChangeEntry> changes,
                                            List<EventEntry> events) {
         List<TimelineItem> items = new ArrayList<>();
-
-        // TODO 1. Mốc gia nhập CLB: TimelineItem.joined(joinedAt)
-
-        // TODO 2. Mỗi DepartmentStint: luôn có mốc vào ban (TimelineItem.departmentJoined).
-        //    Chỉ khi stint.endDate() khác null (đã rời) mới thêm mốc rời (TimelineItem.departmentLeft)
-
-        // TODO 3. Mỗi ChangeEntry: BỎ QUA nếu fromValue() == null (giá trị ban đầu lúc tạo tài khoản, đã có mốc
-        //    gia nhập rồi). Còn lại: TimelineItem.changed(change, ngày), ngày = vnDate(change.changedAt())
-
-        // TODO 4. Mỗi EventEntry: TimelineItem.event(event, vnDate(event.endedAt()))
-
-        // TODO 5. Sắp xếp: ngày tăng dần; CÙNG NGÀY thì theo kind (thứ tự khai báo trong TimelineKind).
-        //    Gợi ý: items.sort(Comparator.comparing(...).thenComparing(...)); method reference TimelineItem::date
-
-        // Xong 5 bước thì xóa dòng throw và return items
-        throw new UnsupportedOperationException("TODO 16.2: JourneyTimeline.build");
+        // 1. Gia nhập CLB
+        items.add(TimelineItem.joined(joinedAt));
+        // 2. Mỗi lần ở một ban: luôn có cột mốc vào; đã rời (endDate có giá trị) thì thêm mốc rời
+        for(DepartmentStint stint : departments) {
+            items.add(TimelineItem.departmentJoined(stint));
+            if(stint.endDate() != null){
+                items.add(TimelineItem.departmentLeft(stint));
+            }
+        }
+        // 3. Đổi vai trò / trạng thái. fromValue null = giá trị ban đầu lúc tạo tài khoản -> JOINED đã thay, bỏ qua
+        for(ChangeEntry change : changes) {
+            if(change.fromValue() != null){
+                items.add(TimelineItem.changed(change, vnDate(change.changedAt())));
+            }
+        }
+        // 4. Sự kiện đã tham gia
+        for(EventEntry event : events) {
+            items.add(TimelineItem.event(event, vnDate(event.endedAt())));
+        }
+        // 5. Cũ nhất trước, cùng ngày thì theo thứ tự khai báo của TimeLineKind
+        items.sort(Comparator.comparing(TimelineItem::date).thenComparing((TimelineItem::kind)));
+        return items;
     }
 
     // Instant là một mốc thời gian chung toàn cầu; "ngày" thì phụ thuộc múi giờ:
