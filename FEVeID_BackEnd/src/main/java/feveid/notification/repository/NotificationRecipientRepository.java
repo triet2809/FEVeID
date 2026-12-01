@@ -87,6 +87,16 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
             """)
     List<CountRow> countByNotification(@Param("ids") Collection<Long> ids);
 
+    // Email (Bài 17.4): địa chỉ của mọi người nhận một thông báo, kể cả người đã bị loại (tài khoản bị khóa không
+    // đăng nhập được, nên email là cách duy nhất họ biết vd "bạn đã bị loại"). Không có quan hệ JPA từ dòng người nhận
+    // sang member nên nối bằng điều kiện id
+    @Query("""
+            SELECT a.email FROM NotificationRecipient r, Member m JOIN m.account a
+            WHERE r.id.notificationId = :notificationId AND m.id = r.id.memberId
+            ORDER BY a.email
+            """)
+    List<String> findRecipientEmails(@Param("notificationId") Long notificationId);
+
     interface CountRow {
         Long getNotificationId();
 

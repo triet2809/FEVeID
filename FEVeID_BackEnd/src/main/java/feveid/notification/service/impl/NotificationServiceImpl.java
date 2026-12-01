@@ -16,6 +16,7 @@ import feveid.notification.dto.NotificationResponse;
 import feveid.notification.dto.SentNotificationResponse;
 import feveid.notification.dto.UnreadCountResponse;
 import feveid.notification.dto.UpdateNotificationRequest;
+import feveid.notification.email.ImportantNotificationCreatedEvent;
 import feveid.notification.entity.Notification;
 import feveid.notification.entity.NotificationRecipient;
 import feveid.notification.entity.NotificationRecipientId;
@@ -27,6 +28,7 @@ import feveid.notification.repository.NotificationRepository;
 import feveid.notification.repository.NotificationRepository.DepartmentNameRow;
 import feveid.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -66,6 +68,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final DepartmentRepository departmentRepository;
     private final DepartmentMembershipRepository membershipRepository;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     // Người đăng: BCN (đăng được mọi nơi) hoặc Trưởng/Phó ban (chỉ ban mình). managedDepartmentId = null nếu không
     // phải Trưởng/Phó ban. "Là Trưởng/Phó ban" là chức vụ trong ban chứ không phải role toàn CLB nên không dùng @PreAuthorize
@@ -174,6 +177,7 @@ public class NotificationServiceImpl implements NotificationService {
         } else {
             recipientRepository.insertForDepartments(notification.getId(), departmentIds);
         }
+        announceIfImportant(notification);
         return toSent(List.of(notification)).get(0);
     }
 
@@ -233,6 +237,7 @@ public class NotificationServiceImpl implements NotificationService {
                 .important(important)
                 .build());   // createdBy = null: hệ thống gửi
         recipientRepository.insertForMembers(notification.getId(), existing);
+        announceIfImportant(notification);
     }
 
     @Override
@@ -247,9 +252,19 @@ public class NotificationServiceImpl implements NotificationService {
                 .important(important)
                 .build());   // createdBy = null: hệ thống gửi
         recipientRepository.insertForClub(notification.getId());
+        announceIfImportant(notification);
     }
 
     // ---------- dùng chung ----------
+
+    // Mọi đường tạo thông báo (BCN/Trưởng ban đăng, hệ thống gửi) đều đi qua đây → chỉ MỘT chỗ quyết định "có email".
+    // Phát sau khi đã chốt người nhận; người nghe email chạy ở AFTER_COMMIT (NotificationEmailListener).
+    // Sửa thông báo (update) không gửi lại email kể cả khi bật cờ quan trọng sau: tránh gửi trùng cho cả CLB
+    private void announceIfImportant(Notification notification) {
+        if (notification.isImportant()) {
+            eventPublisher.publishEvent(new ImportantNotificationCreatedEvent(notification.getId()));
+        }
+    }
 
     private Member findMember(String email) {
         return memberRepository.findByAccountEmail(email)
