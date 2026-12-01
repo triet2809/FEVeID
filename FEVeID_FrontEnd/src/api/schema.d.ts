@@ -1410,6 +1410,8 @@ export interface components {
             registrationClosesAt?: string;
             /** Format: int64 */
             ownerMemberId?: number;
+            /** Format: int64 */
+            price?: number;
         };
         EventResponse: {
             /** Format: int64 */
@@ -1432,6 +1434,8 @@ export interface components {
             endsAt?: string;
             /** Format: int32 */
             capacity?: number;
+            /** Format: int64 */
+            price: number;
             /** Format: date-time */
             registrationOpensAt?: string;
             /** Format: date-time */
@@ -1543,6 +1547,17 @@ export interface components {
             /** Format: int64 */
             eventId: number;
         };
+        PaymentInstructions: {
+            /** Format: int64 */
+            amount: number;
+            paymentCode: string;
+            /** Format: date-time */
+            expiresAt: string;
+            bank: string;
+            accountNumber: string;
+            accountName: string;
+            qrImageUrl: string;
+        };
         RegistrationResponse: {
             /** Format: int64 */
             id: number;
@@ -1555,6 +1570,9 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             cancelledAt?: string;
+            /** Format: int64 */
+            amount?: number;
+            payment?: components["schemas"]["PaymentInstructions"];
         };
         GuestRegistrationRequest: {
             fullName: string;
@@ -1619,6 +1637,9 @@ export interface components {
             email: string;
             phone?: string;
             studentCodeOrSchool?: string;
+            /** Format: int64 */
+            amount?: number;
+            paymentCode?: string;
         };
         FinalizeEventRequest: {
             organizerIds: number[];
@@ -1779,6 +1800,9 @@ export interface components {
             cancelledAt?: string;
             cancellable: boolean;
             event: components["schemas"]["EventSummary"];
+            /** Format: int64 */
+            amount?: number;
+            payment?: components["schemas"]["PaymentInstructions"];
         };
         PublicEventResponse: {
             /** Format: int64 */
@@ -1798,6 +1822,8 @@ export interface components {
             endsAt: string;
             /** Format: int32 */
             capacity?: number;
+            /** Format: int64 */
+            price: number;
             /** Format: date-time */
             registrationOpensAt: string;
             /** Format: date-time */

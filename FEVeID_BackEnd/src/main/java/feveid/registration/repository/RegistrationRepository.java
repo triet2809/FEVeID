@@ -44,6 +44,9 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     long countByEventIdAndStatus(Long eventId, RegistrationStatus status);
 
+    // Sinh mã thanh toán mới: trùng mã cũ (rất hiếm) thì sinh lại (Bài 18.1)
+    boolean existsByPaymentCode(String paymentCode);
+
     // ---------- Chốt sự kiện (Bài 13.2) ----------
 
     // Member (không phải khách) có trạng thái này ở sự kiện, kèm hồ sơ member

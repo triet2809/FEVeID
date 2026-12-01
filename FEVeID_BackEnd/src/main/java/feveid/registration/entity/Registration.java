@@ -69,4 +69,22 @@ public class Registration {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "checked_in_by_member_id")
     private Member checkedInBy;
+
+    // Sự kiện có phí (Bài 18.1): cả 3 cùng null (miễn phí) hoặc cùng có giá trị (CHECK trong V19).
+    // amount = giá vé lúc đăng ký, không đổi theo giá mới của sự kiện
+    @Column(name = "amount", updatable = false)
+    private Long amount;
+
+    // Ghi trong nội dung chuyển khoản, webhook dùng để tìm ra đăng ký này (Bài 18.2)
+    @Size(max = 20)
+    @Column(name = "payment_code", length = 20, updatable = false)
+    private String paymentCode;
+
+    // Quá hạn mà vẫn PENDING_PAYMENT -> EXPIRED (Bài 18.3)
+    @Column(name = "payment_expires_at", updatable = false)
+    private Instant paymentExpiresAt;
+
+    public boolean isPaid() {
+        return amount != null;
+    }
 }

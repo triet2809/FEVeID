@@ -42,6 +42,14 @@ Shop đổi quà, phát quà ở buổi tổng kết, Personal Journey, Dashboar
 ## Giai đoạn 3 – Sự kiện có phí
 VietQR + webhook biến động số dư (SePay/Casso/PayOS – cần kiểm tra điều kiện), giữ chỗ có hạn, đối soát thủ công.
 
+Chốt 01/12: SePay, giữ chỗ 15 phút, tiền đến sau khi hết hạn → đối soát thủ công (Bài 18).
+
+- [ ] Giá vé + đăng ký có phí → PENDING_PAYMENT + thông tin QR chuyển khoản (Bài 18.1, nhánh `feat/paid-registration`)
+- [ ] Webhook SePay: xác thực, chống trùng, khớp mã + số tiền → CONFIRMED (Bài 18.2)
+- [ ] Job hết hạn giữ chỗ → EXPIRED (Bài 18.3)
+- [ ] Danh sách đối soát cho HR + email xác nhận (Bài 18.4)
+- [ ] Giao diện: ô giá vé, màn hình QR + đếm ngược (Bài 18.5)
+
 ## Giai đoạn 4+
 Event Proposal, tuyển CTV, Awards, Ticket, tính năng riêng của Department Leader, thống kê nâng cao, CMS thông tin CLB (giai đoạn đầu hardcode ở frontend).
 

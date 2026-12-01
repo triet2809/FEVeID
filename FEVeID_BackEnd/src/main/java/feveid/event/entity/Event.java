@@ -67,6 +67,11 @@ public class Event {
     @Column(name = "capacity")
     private Integer capacity;
 
+    // Giá vé theo đồng; 0 = miễn phí (Bài 18.1)
+    @Column(name = "price", nullable = false)
+    @Builder.Default
+    private long price = 0;
+
     @Column(name = "registration_opens_at")
     private Instant registrationOpensAt;
 
@@ -114,6 +119,10 @@ public class Event {
             checkInSecret = new byte[32];
             SECURE_RANDOM.nextBytes(checkInSecret);
         }
+    }
+
+    public boolean isPaid() {
+        return price > 0;
     }
 
     public boolean isFinalized() {

@@ -12,6 +12,8 @@ import feveid.event.schedule.EventStatusCalculator;
 import feveid.event.schedule.RegistrationWindow;
 import feveid.member.entity.Member;
 import feveid.member.repository.MemberRepository;
+import feveid.payment.PaymentCodes;
+import feveid.payment.config.PaymentSettings;
 import feveid.registration.checkin.CheckInCodes;
 import feveid.registration.dto.*;
 import feveid.registration.entity.Registration;
@@ -43,10 +45,14 @@ public class RegistrationServiceImpl implements RegistrationService {
     public static final String REGISTRATION_NOT_FOUND = "Không tìm thấy đăng ký";
     public static final String NOT_CHECKABLE = "Đăng ký này không còn hiệu lực để check-in";
     public static final String FINALIZED = "Sự kiện đã chốt, không thể check-in thêm";
+    public static final String PAYMENT_NOT_CONFIGURED = "CLB chưa cấu hình tài khoản nhận tiền, chưa thể đăng ký sự kiện có phí";
+    public static final String PAID_CANNOT_CANCEL = "Vé đã thanh toán, liên hệ BCN để hủy và hoàn tiền";
+    public static final String PAID_WALK_IN = "Sự kiện có phí: cần đăng ký và thanh toán trước khi check-in";
 
     private final RegistrationRepository registrationRepository;
     private final EventRepository eventRepository;
     private final MemberRepository memberRepository;
+    private final PaymentSettings paymentSettings;
     private final Clock clock;
 
     @Override
@@ -61,13 +67,10 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new ConflictException(ALREADY_REGISTERED);
         }
         ensureSeatAvailable(event);                       // bước 5
-        // 6. Sự kiện miễn phí: đăng ký xong là CONFIRMED luôn (có phí thì PENDING_PAYMENT, Bài 18)
-        Registration registration = Registration.builder()
-                .event(event)
+        Registration registration = newRegistration(event, now)   // bước 6
                 .member(member)
-                .status(RegistrationStatus.CONFIRMED)
                 .build();
-        return RegistrationResponse.from(registrationRepository.save(registration));
+        return RegistrationResponse.from(registrationRepository.save(registration), paymentSettings);
     }
 
     // Khách (requirements 12.1, 12.2): cùng thứ tự khóa -> kiểm tra -> ghi như member. Member và khách cùng khóa
@@ -91,15 +94,39 @@ public class RegistrationServiceImpl implements RegistrationService {
             throw new ConflictException(EMAIL_ALREADY_REGISTERED);
         }
         ensureSeatAvailable(event);
-        Registration registration = Registration.builder()
-                .event(event)
+        Registration registration = newRegistration(event, now)
                 .guestName(request.fullName())
                 .guestEmail(request.email())
                 .guestPhone(request.phone())
                 .guestSchool(request.school())
-                .status(RegistrationStatus.CONFIRMED)
                 .build();
-        return RegistrationResponse.from(registrationRepository.save(registration));
+        return RegistrationResponse.from(registrationRepository.save(registration), paymentSettings);
+    }
+
+    // 6. Miễn phí: đăng ký xong là CONFIRMED luôn. Có phí (Bài 18.1): PENDING_PAYMENT, chiếm một chỗ (ACTIVE)
+    //    tới hạn thanh toán; số tiền chụp lại từ giá vé lúc này
+    private Registration.RegistrationBuilder newRegistration(Event event, Instant now) {
+        Registration.RegistrationBuilder builder = Registration.builder().event(event);
+        if (!event.isPaid()) {
+            return builder.status(RegistrationStatus.CONFIRMED);
+        }
+        if (!paymentSettings.isConfigured()) {
+            throw new ConflictException(PAYMENT_NOT_CONFIGURED);
+        }
+        return builder
+                .status(RegistrationStatus.PENDING_PAYMENT)
+                .amount(event.getPrice())
+                .paymentCode(newPaymentCode())
+                .paymentExpiresAt(now.plus(paymentSettings.getHold()));
+    }
+
+    // Trùng mã đã có là cực hiếm (8 ký tự ngẫu nhiên) nhưng unique index V19 sẽ làm request lỗi 500 -> kiểm tra trước
+    private String newPaymentCode() {
+        String code;
+        do {
+            code = PaymentCodes.generate();
+        } while (registrationRepository.existsByPaymentCode(code));
+        return code;
     }
 
     // 1. Lấy sự kiện và KHÓA dòng của nó (SELECT ... FOR UPDATE).
@@ -145,12 +172,16 @@ public class RegistrationServiceImpl implements RegistrationService {
         if (!RegistrationStatus.ACTIVE.contains(registration.getStatus())) {
             throw new ConflictException("Đăng ký này đã hủy hoặc không còn hiệu lực");
         }
+        // Đã trả tiền thì hủy là phải hoàn tiền: hệ thống không tự chuyển tiền đi được -> để BCN/HR xử lý
+        if (isPaidUp(registration)) {
+            throw new ConflictException(PAID_CANNOT_CANCEL);
+        }
         if (!canCancel(registration, now)) {
             throw new ConflictException("Đã hết hạn hủy đăng ký");
         }
         registration.setStatus(RegistrationStatus.CANCELLED);
         registration.setCancelledAt(now);
-        return RegistrationResponse.from(registration);
+        return RegistrationResponse.from(registration, paymentSettings);
     }
 
     @Override
@@ -160,7 +191,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         Member member = findMember(email);
         return registrationRepository.findByMemberIdOrderByCreatedAtDescIdDesc(member.getId()).stream()
                 .map(registration -> MyRegistrationResponse.from(registration,
-                        statusOf(registration.getEvent(), now), canCancel(registration, now)))
+                        statusOf(registration.getEvent(), now), canCancel(registration, now), paymentSettings))
                 .toList();
     }
 
@@ -227,7 +258,11 @@ public class RegistrationServiceImpl implements RegistrationService {
             return CheckInResponse.from(registration);
         }
         // 5. Chưa đăng kí mà có mặt: Còn chỗ thì tạo đăng kí check in luôn
-        // Bỏ qua giờ mở đăng kí, nhưng vẫn tính số chỗ -> chỉ đúng vì đã khóa ở bước 1
+        // Bỏ qua giờ mở đăng kí, nhưng vẫn tính số chỗ -> chỉ đúng vì đã khóa ở bước 1.
+        // Sự kiện có phí thì không: quét QR không thể thay cho việc trả tiền
+        if (event.isPaid()) {
+            throw new ConflictException(PAID_WALK_IN);
+        }
         ensureSeatAvailable(event);
         Registration walkIn = Registration.builder()
                 .event(event)
@@ -274,8 +309,14 @@ public class RegistrationServiceImpl implements RegistrationService {
     private static boolean canCancel(Registration registration, Instant now) {
         Event event = registration.getEvent();
         return RegistrationStatus.ACTIVE.contains(registration.getStatus())
+                && !isPaidUp(registration)
                 && RegistrationWindow.isOpen(statusOf(event, now),
                 event.getRegistrationOpensAt(), event.getRegistrationClosesAt(), now);
+    }
+
+    // Vé có phí đã nhận tiền (CONFIRMED / CHECKED_IN). PENDING_PAYMENT thì chưa trả nên vẫn tự hủy được
+    private static boolean isPaidUp(Registration registration) {
+        return registration.isPaid() && registration.getStatus() != RegistrationStatus.PENDING_PAYMENT;
     }
 
     private Member findMember(String email) {

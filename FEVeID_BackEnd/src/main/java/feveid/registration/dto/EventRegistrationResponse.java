@@ -23,7 +23,10 @@ public record EventRegistrationResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String email,
         String phone,
         // Member: MSSV trong hồ sơ; khách: MSSV hoặc tên trường đã nhập
-        String studentCodeOrSchool
+        String studentCodeOrSchool,
+        // Sự kiện có phí: số tiền + mã thanh toán để HR đối chiếu với sao kê; null = miễn phí
+        Long amount,
+        String paymentCode
 ) {
     public static EventRegistrationResponse from(Registration registration) {
         Member member = registration.getMember();
@@ -31,12 +34,13 @@ public record EventRegistrationResponse(
             return new EventRegistrationResponse(
                     registration.getId(), registration.getStatus(), registration.getCreatedAt(),
                     registration.getCancelledAt(), registration.getCheckedInAt(), true, member.getId(),
-                    member.getFullName(), member.getAccount().getEmail(), member.getPhone(), member.getStudentCode());
+                    member.getFullName(), member.getAccount().getEmail(), member.getPhone(), member.getStudentCode(),
+                    registration.getAmount(), registration.getPaymentCode());
         }
         return new EventRegistrationResponse(
                 registration.getId(), registration.getStatus(), registration.getCreatedAt(),
                 registration.getCancelledAt(), registration.getCheckedInAt(), false, null,
                 registration.getGuestName(), registration.getGuestEmail(), registration.getGuestPhone(),
-                registration.getGuestSchool());
+                registration.getGuestSchool(), registration.getAmount(), registration.getPaymentCode());
     }
 }
