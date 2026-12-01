@@ -45,6 +45,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sửa thông báo đã đăng
+         * @description Chỉ sửa tiêu đề, nội dung, đường dẫn, cờ quan trọng. Trưởng/Phó ban chỉ sửa của mình; thông báo do hệ thống gửi → 409
+         */
+        put: operations["update"];
+        post?: never;
+        /**
+         * Xóa thông báo đã đăng
+         * @description Xóa luôn khỏi hộp thư của mọi người nhận
+         */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/members/{memberId}/department": {
         parameters: {
             query?: never;
@@ -365,6 +389,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng thông báo
+         * @description BCN: scope CLUB, hoặc DEPARTMENT cho một hay nhiều ban. Trưởng/Phó ban: chỉ DEPARTMENT cho đúng ban của mình. Người nhận được chốt ngay lúc đăng
+         */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/me/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đánh dấu đã đọc tất cả */
+        post: operations["markAllRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/members/{memberId}/points/adjustments": {
         parameters: {
             query?: never;
@@ -651,6 +712,26 @@ export interface paths {
         patch: operations["changeVisibility"];
         trace?: never;
     };
+    "/api/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Đánh dấu đã đọc / chưa đọc
+         * @description read=true đã đọc, read=false chưa đọc. Thông báo không gửi cho mình → 404
+         */
+        patch: operations["markRead"];
+        trace?: never;
+    };
     "/api/members/{id}/status": {
         parameters: {
             query?: never;
@@ -921,6 +1002,63 @@ export interface paths {
          * @description Điểm kiếm được (không trừ điểm đổi quà), cao nhất trước; cùng điểm cùng hạng. Bỏ trống termId = trọn đời. Chỉ người có điểm > 0
          */
         get: operations["getLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Thông báo tôi đã đăng
+         * @description Kèm số người nhận và số người đã đọc. BCN thấy mọi thông báo do người đăng (không gồm thông báo hệ thống)
+         */
+        get: operations["getSent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hộp thư của tôi
+         * @description Mới nhất trước. unread=true chỉ lấy thông báo chưa đọc. page bắt đầu từ 0, size tối đa 100
+         */
+        get: operations["getMyNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/me/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số thông báo chưa đọc của tôi */
+        get: operations["getMyUnreadCount"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1212,6 +1350,34 @@ export interface components {
             /** Format: int64 */
             remaining: number;
         };
+        UpdateNotificationRequest: {
+            title: string;
+            body: string;
+            link?: string;
+            important?: boolean;
+        };
+        SentNotificationResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            scope: "CLUB" | "DEPARTMENT" | "PERSONAL";
+            /** @enum {string} */
+            category: "GENERAL" | "EVENT" | "POINTS" | "SHOP" | "MEMBER";
+            title: string;
+            body: string;
+            link?: string;
+            important: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            createdByName: string;
+            departmentNames: string[];
+            /** Format: int64 */
+            recipientCount: number;
+            /** Format: int64 */
+            readCount: number;
+        };
         AssignDepartmentRequest: {
             /** Format: int64 */
             departmentId: number;
@@ -1397,6 +1563,15 @@ export interface components {
             phone: string;
             school: string;
         };
+        CreateNotificationRequest: {
+            /** @enum {string} */
+            scope: "CLUB" | "DEPARTMENT" | "PERSONAL";
+            departmentIds?: number[];
+            title: string;
+            body: string;
+            link?: string;
+            important?: boolean;
+        };
         PointAdjustmentRequest: {
             /** Format: int64 */
             termId?: number;
@@ -1527,6 +1702,9 @@ export interface components {
         RewardVisibilityRequest: {
             hidden: boolean;
         };
+        MarkReadRequest: {
+            read: boolean;
+        };
         ChangeMemberStatusRequest: {
             /** @enum {string} */
             status: "CTV" | "ACTIVE" | "INACTIVE" | "DISQUALIFIED";
@@ -1649,6 +1827,40 @@ export interface components {
             studentCode?: string;
             /** Format: int64 */
             points: number;
+        };
+        NotificationPageResponse: {
+            content: components["schemas"]["NotificationResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        NotificationResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            scope: "CLUB" | "DEPARTMENT" | "PERSONAL";
+            /** @enum {string} */
+            category: "GENERAL" | "EVENT" | "POINTS" | "SHOP" | "MEMBER";
+            title: string;
+            body: string;
+            link?: string;
+            important: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdByName?: string;
+            departmentNames: string[];
+            read: boolean;
+            /** Format: date-time */
+            readAt?: string;
+        };
+        UnreadCountResponse: {
+            /** Format: int64 */
+            count: number;
         };
         JourneyChange: {
             /** @enum {string} */
@@ -1910,6 +2122,52 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RewardResponse"];
                 };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNotificationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SentNotificationResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2454,6 +2712,48 @@ export interface operations {
             };
         };
     };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateNotificationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SentNotificationResponse"];
+                };
+            };
+        };
+    };
+    markAllRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     adjust: {
         parameters: {
             query?: never;
@@ -2846,6 +3146,30 @@ export interface operations {
             };
         };
     };
+    markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkReadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     changeStatus: {
         parameters: {
             query?: never;
@@ -3173,6 +3497,70 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LeaderboardEntryResponse"][];
+                };
+            };
+        };
+    };
+    getSent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SentNotificationResponse"][];
+                };
+            };
+        };
+    };
+    getMyNotifications: {
+        parameters: {
+            query?: {
+                unread?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationPageResponse"];
+                };
+            };
+        };
+    };
+    getMyUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnreadCountResponse"];
                 };
             };
         };
