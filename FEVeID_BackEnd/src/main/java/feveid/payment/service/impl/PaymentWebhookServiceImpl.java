@@ -1,11 +1,13 @@
 package feveid.payment.service.impl;
 
 import feveid.common.config.TimeConfig;
+import feveid.payment.PaymentCodes;
 import feveid.payment.dto.SepayWebhookRequest;
 import feveid.payment.enums.PaymentOutcome;
 import feveid.payment.repository.PaymentTransactionRepository;
 import feveid.payment.service.PaymentWebhookService;
 import feveid.registration.entity.Registration;
+import feveid.registration.enums.RegistrationStatus;
 import feveid.registration.repository.RegistrationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Optional;
 
 // Bài 18.2: SePay báo có tiền vào -> tìm đăng ký theo mã trong nội dung -> xác nhận hoặc để HR đối soát
 @Slf4j
@@ -46,7 +49,47 @@ public class PaymentWebhookServiceImpl implements PaymentWebhookService {
     @Override
     @Transactional
     public void handle(SepayWebhookRequest request) {
-        throw new UnsupportedOperationException("TODO Bài 18.2");
+        // 1. Tiền ra (CLB chuyển đi): không liên quan vé
+        if (!request.isIncoming()) {
+            return;
+        }
+        // 2. Gửi lại giao dịch đã xử lý (SePay gửi lại / HR bấm gửi lại) -> không làm gì
+        if (paymentTransactionRepository.existsByProviderTxId((request.id()))) {
+            return;
+        }
+        // 3. Nội dung không có mã
+        Optional<String> code = PaymentCodes.findIn(request.content());
+        if (code.isEmpty()) {
+            record(request, null, null, PaymentOutcome.NO_CODE);
+            return;
+        }
+        // 4. Mã không trỏ tới đăng ký nào. Tìm và khóa dòng đăng ký: cancel() khóa cùng dòng này
+        Optional<Registration> found = registrationRepository.findByPaymentCodeForUpdate(code.get());
+        if (found.isEmpty()) {
+            record(request, code.get(), null, PaymentOutcome.UNKNOWN_CODE);
+            return;
+        }
+        Registration registration = found.get();
+        // 5. Không còn chờ thanh toán: thanh toán hết hạn / đã hủy / đã trả bằng giao dịch khác.
+        // Quá hạn mà job 18.3 chưa chuyển EXPIRED thì vẫn PENDING -> vẫn nhận
+        if (registration.getStatus() != RegistrationStatus.PENDING_PAYMENT) {
+            record(request, code.get(), registration, PaymentOutcome.NOT_PENDING);
+            return;
+        }
+        // 6. Chuyển thiếu: giữ PENDING_PAYMENT
+        long expected = registration.getAmount();
+        if (request.transferAmount() < expected) {
+            record(request, code.get(), registration, PaymentOutcome.UNDERPAID);
+            return;
+        }
+        // 7. Đủ hoặc thừa, thừa thì HR chuyển lại phần thừa
+        // Entity đang managed nên Hibernate tự UPDATE lúc commit, không cần save()
+        registration.setStatus(RegistrationStatus.CONFIRMED);
+        record(request, code.get(), registration,
+                request.transferAmount() > expected ? PaymentOutcome.OVERPAID :
+                        PaymentOutcome.MATCHED);
+
+
     }
 
     // Ghi giao dịch kèm kết quả. Trùng id (2 lần gửi tới cùng lúc, đều qua bước 2) thì câu INSERT của lần sau

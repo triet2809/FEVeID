@@ -167,9 +167,7 @@ public class RegistrationServiceImpl implements RegistrationService {
         Instant now = clock.instant();
         Member member = findMember(email);
         // Đăng ký của người khác -> 404 như không tồn tại (không để lộ id nào là của ai)
-        // TODO Bài 18.2: đọc VÀ KHÓA dòng đăng ký (findByIdAndMemberIdForUpdate), không thì member bấm Hủy đúng
-        // lúc webhook xác nhận sẽ ghi đè CONFIRMED thành CANCELLED (đã thu tiền mà mất vé). Test: race_cancelVsPayment
-        Registration registration = registrationRepository.findByIdAndMemberId(registrationId, member.getId())
+        Registration registration = registrationRepository.findByIdAndMemberIdForUpdate(registrationId, member.getId())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy đăng ký"));
         if (!RegistrationStatus.ACTIVE.contains(registration.getStatus())) {
             throw new ConflictException("Đăng ký này đã hủy hoặc không còn hiệu lực");

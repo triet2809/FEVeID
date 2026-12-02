@@ -4,6 +4,9 @@ import feveid.payment.config.PaymentSettings;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 // Chống GỬI GIẢ webhook (Bài 18.2). URL webhook mở công khai (permitAll) vì SePay không có tài khoản trong
 // hệ thống, nên ai biết URL cũng POST được "đã nhận 50.000đ, mã FEV...". Chỉ SePay biết khóa bí mật
 // -> request phải có header đúng: "Authorization: Apikey <app.payment.webhook-key>"
@@ -14,14 +17,15 @@ public class SepayWebhookAuth {
 
     private final PaymentSettings paymentSettings;
 
-    // TODO (chủ dự án viết, Bài 18.2):
-    //  1. Chưa cấu hình khóa (paymentSettings.getWebhookKey() rỗng) -> false. Không thì header "Apikey " sẽ
-    //     khớp khóa rỗng và ai cũng gửi giả được
-    //  2. header null -> false
-    //  3. So header với SCHEME + khóa bằng MessageDigest.isEqual(a.getBytes(UTF_8), b.getBytes(UTF_8)),
-    //     KHÔNG dùng String.equals: equals dừng ngay ở ký tự sai đầu tiên -> đo thời gian phản hồi là dò được
-    //     khóa từng ký tự một (timing attack). isEqual luôn so hết, mất thời gian như nhau
     public boolean isValid(String authorizationHeader) {
-        throw new UnsupportedOperationException("TODO Bài 18.2");
+        String key = paymentSettings.getWebhookKey();
+        // Chưa dặt khóa: nếu không chặn thì header "Apikey" (khóa rỗng) sẽ khớp
+        if(key.isEmpty() || authorizationHeader == null) {
+            return false;
+        }
+        // So hết mọi byte dù sai ngay byte đầu -> thời gian phản hồi không lộ khóa đúng được bao nhiêu ký tự
+        return MessageDigest.isEqual(authorizationHeader.getBytes(StandardCharsets.UTF_8),
+                (SCHEME + key).getBytes(StandardCharsets.UTF_8));
+
     }
 }
