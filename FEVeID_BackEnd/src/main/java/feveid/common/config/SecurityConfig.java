@@ -69,6 +69,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/public/events", "/api/public/events/*").permitAll()
                         // Khách đăng ký không cần tài khoản (không có cookie access_token nên CSRF cũng bỏ qua)
                         .requestMatchers(HttpMethod.POST, "/api/public/events/*/registrations").permitAll()
+                        // SePay báo có tiền vào (Bài 18.2): không có tài khoản -> controller tự kiểm tra khóa
+                        // ở header Authorization: Apikey ... (có header Authorization nên CSRF cũng bỏ qua)
+                        .requestMatchers(HttpMethod.POST, "/api/payments/sepay/webhook").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

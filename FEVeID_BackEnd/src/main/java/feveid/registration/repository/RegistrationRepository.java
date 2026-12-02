@@ -2,8 +2,10 @@ package feveid.registration.repository;
 
 import feveid.registration.entity.Registration;
 import feveid.registration.enums.RegistrationStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -46,6 +48,19 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     // Sinh mã thanh toán mới: trùng mã cũ (rất hiếm) thì sinh lại (Bài 18.1)
     boolean existsByPaymentCode(String paymentCode);
+
+    // ---------- Webhook thanh toán (Bài 18.2) ----------
+
+    // SELECT ... FOR UPDATE theo mã thanh toán: webhook xác nhận và member bấm Hủy cùng lúc thì một bên phải ĐỢI
+    // bên kia commit rồi đọc lại trạng thái mới nhất (không thì bên commit sau ghi đè bên trước: lost update)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Registration r WHERE r.paymentCode = :code")
+    Optional<Registration> findByPaymentCodeForUpdate(@Param("code") String code);
+
+    // Như findByIdAndMemberId nhưng khóa dòng, dùng cho cancel() (khóa cùng dòng với webhook)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Registration r WHERE r.id = :id AND r.member.id = :memberId")
+    Optional<Registration> findByIdAndMemberIdForUpdate(@Param("id") Long id, @Param("memberId") Long memberId);
 
     // ---------- Chốt sự kiện (Bài 13.2) ----------
 
