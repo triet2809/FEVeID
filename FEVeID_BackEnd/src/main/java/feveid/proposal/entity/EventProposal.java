@@ -1,6 +1,5 @@
 package feveid.proposal.entity;
 
-import feveid.department.entity.Department;
 import feveid.event.entity.Event;
 import feveid.member.entity.Member;
 import feveid.proposal.enums.ProposalStatus;
@@ -58,10 +57,6 @@ public class EventProposal {
 
     @Column(name = "estimated_budget")
     private Long estimatedBudget;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id")
-    private Department department;
 
     @Size(max = 500)
     @Column(name = "plan_document_url", length = 500)

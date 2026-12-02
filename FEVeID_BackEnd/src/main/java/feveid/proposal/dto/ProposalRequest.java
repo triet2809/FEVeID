@@ -39,8 +39,6 @@ public record ProposalRequest(
         @Max(value = 1_000_000_000, message = "Ngân sách tối đa 1 tỷ đồng")
         Long estimatedBudget,
 
-        Long departmentId,
-
         // Link Google Drive/Docs của file kế hoạch (chốt 03/12)
         @Size(max = 500, message = "Link tối đa 500 ký tự")
         @Pattern(regexp = "^https?://\\S+$", message = "Link tài liệu phải bắt đầu bằng http:// hoặc https://")

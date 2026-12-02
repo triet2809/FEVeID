@@ -15,14 +15,14 @@ import java.util.Optional;
 
 public interface EventProposalRepository extends JpaRepository<EventProposal, Long> {
 
-    // Danh sách hiện tên người đề xuất, ban, người nhận duyệt: lấy kèm trong cùng câu SELECT, tránh N+1
-    @EntityGraph(attributePaths = {"proposer", "department", "reviewer"})
+    // Danh sách hiện tên người đề xuất, người nhận duyệt: lấy kèm trong cùng câu SELECT, tránh N+1
+    @EntityGraph(attributePaths = {"proposer", "reviewer"})
     List<EventProposal> findByProposerIdOrderByUpdatedAtDescIdDesc(Long proposerId);
 
-    @EntityGraph(attributePaths = {"proposer", "department", "reviewer"})
+    @EntityGraph(attributePaths = {"proposer", "reviewer"})
     List<EventProposal> findByStatusInOrderBySubmittedAtDescIdDesc(Collection<ProposalStatus> statuses);
 
-    @EntityGraph(attributePaths = {"proposer", "proposer.account", "department", "reviewer", "event"})
+    @EntityGraph(attributePaths = {"proposer", "proposer.account", "reviewer", "event"})
     Optional<EventProposal> findWithDetailsById(Long id);
 
     // SELECT ... FOR UPDATE: mọi thao tác ĐỔI TRẠNG THÁI đều khóa dòng đề xuất trước rồi mới kiểm tra trạng thái.

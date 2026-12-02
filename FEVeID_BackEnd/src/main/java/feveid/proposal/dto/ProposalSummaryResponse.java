@@ -13,7 +13,6 @@ public record ProposalSummaryResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) ProposalStatus status,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long proposerId,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String proposerName,
-        String departmentName,
         Instant expectedStartAt,
         // null = chưa gửi lần nào (DRAFT)
         Instant submittedAt,
@@ -26,7 +25,6 @@ public record ProposalSummaryResponse(
     public static ProposalSummaryResponse from(EventProposal p) {
         return new ProposalSummaryResponse(
                 p.getId(), p.getTitle(), p.getStatus(), p.getProposer().getId(), p.getProposer().getFullName(),
-                p.getDepartment() == null ? null : p.getDepartment().getName(),
                 p.getExpectedStartAt(), p.getSubmittedAt(),
                 p.getReviewer() == null ? null : p.getReviewer().getFullName(),
                 p.getEvent() == null ? null : p.getEvent().getId(),

@@ -1555,8 +1555,6 @@ export interface components {
             expectedParticipants?: number;
             /** Format: int64 */
             estimatedBudget?: number;
-            /** Format: int64 */
-            departmentId?: number;
             planDocumentUrl?: string;
         };
         ProposalResponse: {
@@ -1574,9 +1572,6 @@ export interface components {
             expectedParticipants?: number;
             /** Format: int64 */
             estimatedBudget?: number;
-            /** Format: int64 */
-            departmentId?: number;
-            departmentName?: string;
             planDocumentUrl?: string;
             /** @enum {string} */
             status: "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED";
@@ -2156,7 +2151,6 @@ export interface components {
             /** Format: int64 */
             proposerId: number;
             proposerName: string;
-            departmentName?: string;
             /** Format: date-time */
             expectedStartAt?: string;
             /** Format: date-time */
