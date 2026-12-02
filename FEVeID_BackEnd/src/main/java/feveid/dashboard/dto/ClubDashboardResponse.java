@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 
-// Dashboard toàn CLB cho HR/BCN (requirements.md 10 – HR, BCN). Các số liệu tuyển CTV, Ticket, Event Proposal
+// Dashboard toàn CLB cho HR/BCN (requirements.md 10 – HR, BCN). Các số liệu tuyển CTV, Ticket
 // sẽ thêm khi có module đó
 public record ClubDashboardResponse(
         // Mọi hồ sơ thành viên, kể cả đã bị loại (xem byStatus để tách)
@@ -23,7 +23,9 @@ public record ClubDashboardResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<DashboardEvent> upcomingEvents,
         String currentTermName,
         // 5 người nhiều điểm nhất kỳ hiện tại (bảng xếp hạng 15.6); rỗng khi không có kỳ hiện tại
-        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<LeaderboardEntryResponse> topMembers
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) List<LeaderboardEntryResponse> topMembers,
+        // Event Proposal chờ duyệt (SUBMITTED + UNDER_REVIEW, Bài 19). Frontend chỉ hiện cho BCN
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) long pendingProposals
 ) {
     @Schema(name = "DashboardDepartmentCount")
     public record DepartmentCount(

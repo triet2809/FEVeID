@@ -13,6 +13,9 @@ import feveid.member.events.MemberStatusChangedEvent;
 import feveid.notification.enums.NotificationCategory;
 import feveid.point.enums.PointTransactionType;
 import feveid.point.events.PointsAdjustedEvent;
+import feveid.proposal.enums.ProposalDecision;
+import feveid.proposal.events.ProposalDecidedEvent;
+import feveid.proposal.events.ProposalSubmittedEvent;
 import feveid.shop.events.RedemptionCancelledByStaffEvent;
 import feveid.shop.events.RedemptionDeliveredEvent;
 import lombok.RequiredArgsConstructor;
@@ -160,6 +163,43 @@ public class NotificationEventListener {
                 "Lượt đổi quà của bạn đã bị hủy",
                 "CLB đã hủy lượt đổi \"%s\" của bạn, %d điểm đã được hoàn lại.".formatted(event.rewardName(), event.pointsRefunded()),
                 "/app/shop", false);
+    }
+
+    // ---------- Event Proposal (Bài 19) ----------
+
+    @EventListener
+    public void onProposalSubmitted(ProposalSubmittedEvent event) {
+        String title = event.resubmitted()
+                ? "Đề xuất đã chỉnh sửa: " + event.title()
+                : "Đề xuất sự kiện mới: " + event.title();
+        String body = event.resubmitted()
+                ? "%s đã chỉnh sửa và gửi lại đề xuất \"%s\", chờ BCN duyệt.".formatted(event.proposerName(), event.title())
+                : "%s vừa gửi đề xuất \"%s\", chờ BCN duyệt.".formatted(event.proposerName(), event.title());
+        notificationService.notifyMembers(event.reviewerIds(), NotificationCategory.EVENT,
+                clip(title), body, "/app/proposals/" + event.proposalId(), false);
+    }
+
+    @EventListener
+    public void onProposalDecided(ProposalDecidedEvent event) {
+        if (isSelf(event.proposerId(), event.reviewerId())) {
+            return;
+        }
+        String title = switch (event.decision()) {
+            case APPROVED -> "Đề xuất \"%s\" đã được duyệt".formatted(event.title());
+            case REJECTED -> "Đề xuất \"%s\" không được duyệt".formatted(event.title());
+            case REVISION_REQUIRED -> "Đề xuất \"%s\" cần chỉnh sửa".formatted(event.title());
+        };
+        String body = switch (event.decision()) {
+            case APPROVED -> "BCN đã duyệt đề xuất của bạn và tạo bản nháp sự kiện; bạn là người phụ trách.";
+            case REJECTED -> "BCN đã từ chối đề xuất của bạn.";
+            case REVISION_REQUIRED -> "BCN yêu cầu bạn chỉnh sửa rồi gửi lại đề xuất.";
+        };
+        if (event.feedback() != null) {
+            body += " Nhận xét: " + event.feedback();
+        }
+        notificationService.notifyMembers(List.of(event.proposerId()), NotificationCategory.EVENT,
+                clip(title), body, "/app/proposals/" + event.proposalId(),
+                event.decision() != ProposalDecision.APPROVED);
     }
 
     // ---------- helpers ----------

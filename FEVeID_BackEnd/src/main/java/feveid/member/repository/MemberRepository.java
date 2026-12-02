@@ -1,5 +1,6 @@
 package feveid.member.repository;
 
+import feveid.account.enums.AccountRole;
 import feveid.member.entity.Member;
 import feveid.member.enums.MemberStatus;
 import jakarta.persistence.LockModeType;
@@ -27,6 +28,13 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     // Lọc các id có thật (thông báo cá nhân của hệ thống bỏ qua id không tồn tại) mà không tải cả Member
     @Query("SELECT m.id FROM Member m WHERE m.id IN :ids")
     List<Long> findExistingIds(@Param("ids") Collection<Long> ids);
+
+    // Id những người có role này và chưa bị loại (vd báo cho mọi BCN khi có đề xuất mới, Bài 19)
+    @Query("""
+            SELECT m.id FROM Member m
+            WHERE m.account.role = :role AND m.memberStatus <> feveid.member.enums.MemberStatus.DISQUALIFIED
+            """)
+    List<Long> findActiveIdsByRole(@Param("role") AccountRole role);
 
     @EntityGraph(attributePaths = "account")
     List<Member> findAllByOrderByFullNameAsc();
