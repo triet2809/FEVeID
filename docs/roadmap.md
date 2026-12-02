@@ -48,10 +48,19 @@ Chốt 01/12: SePay, giữ chỗ 15 phút, tiền đến sau khi hết hạn →
 - [x] Webhook SePay: xác thực, chống trùng, khớp mã + số tiền → CONFIRMED (Bài 18.2, #90)
 - [x] Job hết hạn giữ chỗ → EXPIRED (Bài 18.3, #91)
 - [x] Danh sách đối soát cho HR + email xác nhận (Bài 18.4, #92)
-- [ ] Giao diện: ô giá vé, màn hình QR + đếm ngược (Bài 18.5, nhánh `feat/payment-ui`, chờ review)
+- [x] Giao diện: ô giá vé, màn hình QR + đếm ngược (Bài 18.5, #93)
 
-## Giai đoạn 4+
-Event Proposal, tuyển CTV, Awards, Ticket, tính năng riêng của Department Leader, thống kê nâng cao, CMS thông tin CLB (giai đoạn đầu hardcode ở frontend).
+## Giai đoạn 4 – Event Proposal + tuyển CTV (chốt 03/12)
+Phạm vi chi tiết và các câu cần hỏi: `docs/handoff.md`, mục "Kế hoạch Bài 19 + 20".
+
+- [ ] Event Proposal: member nộp đề xuất, BCN duyệt / từ chối / yêu cầu sửa, duyệt → tạo Event nháp (Bài 19)
+- [ ] Tuyển CTV đợt đầu: HR tạo đợt tuyển, form ứng tuyển công khai cho khách, HR xem/lọc/đổi trạng thái đơn (Bài 20)
+- [ ] Tuyển CTV phần sau: duyệt ứng viên → tạo tài khoản CTV + gán ban, email kết quả
+
+Không làm: Awards / danh hiệu (chốt 03/12). Để sau, làm khi cần: Ticket.
+
+## Giai đoạn 5+
+Tính năng riêng của Department Leader, thống kê nâng cao, CMS thông tin CLB (giai đoạn đầu hardcode ở frontend).
 
 ## Ghi chú thiết kế đã thống nhất
 - Trạng thái sự kiện nên chỉ lưu các bước do người quyết định (`DRAFT`, `PUBLISHED`, `COMPLETED`, `FINALIZED`, `CANCELLED`); "đang mở đăng ký / sắp diễn ra / đang diễn ra" suy ra từ thời gian. (Khác với FR mục 5.2 – cần chốt khi làm module Event.)
