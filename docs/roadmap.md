@@ -53,7 +53,7 @@ Chốt 01/12: SePay, giữ chỗ 15 phút, tiền đến sau khi hết hạn →
 ## Giai đoạn 4 – Event Proposal + tuyển CTV (chốt 03/12)
 Phạm vi chi tiết và các câu cần hỏi: `docs/handoff.md`, mục "Kế hoạch Bài 19 + 20".
 
-- [ ] Event Proposal: member nộp đề xuất, BCN duyệt / từ chối / yêu cầu sửa, duyệt → tạo Event nháp (Bài 19)
+- [x] Event Proposal: member nộp đề xuất, BCN duyệt / từ chối / yêu cầu sửa, duyệt → tạo Event nháp (Bài 19, nhánh `feat/event-proposal`, 03/12)
 - [ ] Tuyển CTV đợt đầu: HR tạo đợt tuyển, form ứng tuyển công khai cho khách, HR xem/lọc/đổi trạng thái đơn (Bài 20)
 - [ ] Tuyển CTV phần sau: duyệt ứng viên → tạo tài khoản CTV + gán ban, email kết quả
 
