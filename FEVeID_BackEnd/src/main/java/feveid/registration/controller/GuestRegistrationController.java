@@ -3,6 +3,7 @@ package feveid.registration.controller;
 import feveid.common.exception.BadRequestException;
 import feveid.common.security.Authentications;
 import feveid.registration.dto.GuestRegistrationRequest;
+import feveid.registration.dto.PaymentStatusResponse;
 import feveid.registration.dto.RegistrationResponse;
 import feveid.registration.service.RegistrationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,5 +35,13 @@ public class GuestRegistrationController {
             throw new BadRequestException("Bạn đã đăng nhập, hãy đăng ký bằng tài khoản thành viên");
         }
         return new ResponseEntity<>(registrationService.registerGuest(eventId, request), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/payment-status/{paymentCode}")
+    @Operation(summary = "Khách hỏi trạng thái thanh toán theo mã",
+            description = "Màn hình QR của khách hỏi lại vài giây một lần để tự chuyển khi đã nhận tiền. "
+                    + "Chỉ trả trạng thái + hạn giữ chỗ. 404 nếu mã không thuộc sự kiện này")
+    public PaymentStatusResponse paymentStatus(@PathVariable Long eventId, @PathVariable String paymentCode) {
+        return registrationService.getPaymentStatus(eventId, paymentCode);
     }
 }

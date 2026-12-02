@@ -23,6 +23,7 @@ type FormValues = {
   visibility: EventRequest["visibility"];
   publiclyListed?: boolean;
   capacity?: number | null;
+  price?: number | null;
   registration?: [Dayjs, Dayjs] | null;
   ownerMemberId?: number | null;
 };
@@ -31,7 +32,12 @@ type FormValues = {
 // "?? undefined": null → undefined, vì JSON.stringify bỏ field undefined → backend nhận null
 function toFormValues(event: EventResponse | undefined): FormValues {
   if (!event) {
-    return { name: "", visibility: "INTERNAL", publiclyListed: false };
+    return {
+      name: "",
+      visibility: "INTERNAL",
+      publiclyListed: false,
+      price: 0,
+    };
   }
   const opens = toPickerValue(event.registrationOpensAt);
   const closes = toPickerValue(event.registrationClosesAt);
@@ -42,6 +48,7 @@ function toFormValues(event: EventResponse | undefined): FormValues {
     visibility: event.visibility,
     publiclyListed: event.publiclyListed,
     capacity: event.capacity,
+    price: event.price,
     registration: opens && closes ? [opens, closes] : null,
     ownerMemberId: event.owner?.id,
   };
@@ -55,6 +62,8 @@ function toRequest(values: FormValues): EventRequest {
     visibility: values.visibility,
     publiclyListed: values.publiclyListed ?? false,
     capacity: values.capacity ?? undefined,
+    // Luôn gửi giá: backend coi thiếu field là 0 (miễn phí), bỏ trống ô mà không gửi thì sự kiện có phí bị về 0
+    price: values.price ?? 0,
     registrationOpensAt: toIso(values.registration?.[0]),
     registrationClosesAt: toIso(values.registration?.[1]),
     ownerMemberId: values.ownerMemberId ?? undefined,
@@ -159,6 +168,36 @@ export function EventInfoForm({
         extra="Để trống nếu không giới hạn"
       >
         <InputNumber min={1} precision={0} style={{ width: 200 }} />
+      </Form.Item>
+
+      {/* Khớp @PositiveOrZero @Max(10_000_000) bên EventRequest. Đã có người đăng ký (còn hiệu lực) thì backend
+          không cho đổi giá (409): người đã chuyển khoản theo giá cũ */}
+      <Form.Item
+        label="Phí tham gia"
+        name="price"
+        extra="0 = miễn phí. Có phí thì người đăng ký phải chuyển khoản trong 15 phút để giữ chỗ. Không đổi được khi đã có người đăng ký"
+        rules={[
+          {
+            type: "number",
+            min: 0,
+            max: 10_000_000,
+            message: "Từ 0 đến 10.000.000 đ",
+          },
+        ]}
+      >
+        <InputNumber<number>
+          min={0}
+          max={10_000_000}
+          step={10_000}
+          precision={0}
+          // Hiện "50.000" cho dễ đọc; parser bỏ dấu chấm để form vẫn giữ số 50000
+          formatter={(value) =>
+            value == null ? "" : Number(value).toLocaleString("vi-VN")
+          }
+          parser={(text) => Number(text?.replace(/\D/g, "") || 0)}
+          suffix="đ"
+          style={{ width: 200 }}
+        />
       </Form.Item>
 
       <Form.Item

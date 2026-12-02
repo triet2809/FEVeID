@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { errorMessage } from "../api/client";
 import type { EventRegistrationResponse, EventResponse } from "../api/types";
+import { formatVnd } from "../lib/money";
 import { formatDateTime } from "../lib/time";
 import {
   isActiveRegistration,
@@ -52,10 +53,34 @@ const baseColumns: TableColumnsType<EventRegistrationResponse> = [
   },
 ];
 
-// Tìm không phân biệt hoa thường trong tên, email, MSSV/trường (Bài 12 dùng để check-in tay)
+const paymentColumn: TableColumnsType<EventRegistrationResponse>[number] = {
+  title: "Thanh toán",
+  key: "payment",
+  render: (_, row) =>
+    row.amount != null ? (
+      // nowrap: bảng có scroll ngang nên không ép cột hẹp lại làm mã bị bẻ đôi
+      <Flex vertical style={{ whiteSpace: "nowrap" }}>
+        <span>{formatVnd(row.amount)}</span>
+        {row.paymentCode && (
+          <Typography.Text code copyable>
+            {row.paymentCode}
+          </Typography.Text>
+        )}
+      </Flex>
+    ) : (
+      "—"
+    ),
+};
+
+// Tìm không phân biệt hoa thường trong tên, email, MSSV/trường, mã thanh toán (Bài 12 dùng để check-in tay)
 function matches(row: EventRegistrationResponse, keyword: string): boolean {
   const k = keyword.trim().toLowerCase();
-  return [row.fullName, row.email, row.studentCodeOrSchool ?? ""].some((v) =>
+  return [
+    row.fullName,
+    row.email,
+    row.studentCodeOrSchool ?? "",
+    row.paymentCode ?? "", // HR tra theo mã trong nội dung chuyển khoản
+  ].some((v) =>
     v.toLowerCase().includes(k),
   );
 }
@@ -74,6 +99,11 @@ export function RegistrationList({ event }: { event: EventResponse }) {
   // Cột check-in cần biết sự kiện có đang diễn ra không và nút nào đang chờ → khai báo trong component
   const columns: TableColumnsType<EventRegistrationResponse> = [
     ...baseColumns,
+    // Sự kiện có phí: số tiền chụp lúc đăng ký + mã chuyển khoản (để đối chiếu với trang Đối soát thanh toán).
+    // Vẫn hiện khi giá đã về 0 nhưng còn đăng ký cũ có tiền
+    ...(event.price > 0 || registrations.data?.some((r) => r.amount != null)
+      ? [paymentColumn]
+      : []),
     {
       title: "Check-in",
       key: "checkIn",
@@ -130,7 +160,7 @@ export function RegistrationList({ event }: { event: EventResponse }) {
         </Flex>
         <Input.Search
           allowClear
-          placeholder="Tìm theo tên, email, MSSV"
+          placeholder="Tìm theo tên, email, MSSV, mã thanh toán"
           onChange={(e) => setKeyword(e.target.value)}
           style={{ maxWidth: 300 }}
         />

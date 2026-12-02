@@ -10,6 +10,7 @@ import {
   VISIBILITY_LABELS,
 } from "../../events/eventLabels";
 import { useEvents } from "../../events/eventQueries";
+import { formatPrice } from "../../lib/money";
 import { formatDateTime } from "../../lib/time";
 
 // Khai báo cột (giống chọn field nào của DTO để hiện). render = cách vẽ ô từ một dòng dữ liệu
@@ -47,6 +48,11 @@ const columns: TableColumnsType<EventResponse> = [
     title: "Kết thúc",
     dataIndex: "endsAt",
     render: (iso?: string) => formatDateTime(iso),
+  },
+  {
+    title: "Phí",
+    dataIndex: "price",
+    render: (price: number) => formatPrice(price),
   },
   {
     title: "Đối tượng",

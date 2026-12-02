@@ -47,8 +47,8 @@ Chốt 01/12: SePay, giữ chỗ 15 phút, tiền đến sau khi hết hạn →
 - [x] Giá vé + đăng ký có phí → PENDING_PAYMENT + thông tin QR chuyển khoản (Bài 18.1, #89)
 - [x] Webhook SePay: xác thực, chống trùng, khớp mã + số tiền → CONFIRMED (Bài 18.2, #90)
 - [x] Job hết hạn giữ chỗ → EXPIRED (Bài 18.3, #91)
-- [ ] Danh sách đối soát cho HR + email xác nhận (Bài 18.4, nhánh `feat/payment-reconciliation`, chờ review)
-- [ ] Giao diện: ô giá vé, màn hình QR + đếm ngược (Bài 18.5)
+- [x] Danh sách đối soát cho HR + email xác nhận (Bài 18.4, #92)
+- [ ] Giao diện: ô giá vé, màn hình QR + đếm ngược (Bài 18.5, nhánh `feat/payment-ui`, chờ review)
 
 ## Giai đoạn 4+
 Event Proposal, tuyển CTV, Awards, Ticket, tính năng riêng của Department Leader, thống kê nâng cao, CMS thông tin CLB (giai đoạn đầu hardcode ở frontend).

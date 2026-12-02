@@ -5,6 +5,7 @@ import feveid.registration.dto.CheckInResponse;
 import feveid.registration.dto.EventRegistrationResponse;
 import feveid.registration.dto.GuestRegistrationRequest;
 import feveid.registration.dto.MyRegistrationResponse;
+import feveid.registration.dto.PaymentStatusResponse;
 import feveid.registration.dto.RegistrationResponse;
 
 import java.util.List;
@@ -15,6 +16,9 @@ public interface RegistrationService {
 
     // Khách không có tài khoản, chỉ đăng ký được sự kiện PUBLIC
     RegistrationResponse registerGuest(Long eventId, GuestRegistrationRequest request);
+
+    // Khách không có "sự kiện của tôi": màn hình QR hỏi trạng thái theo mã thanh toán (Bài 18.5)
+    PaymentStatusResponse getPaymentStatus(Long eventId, String paymentCode);
 
     RegistrationResponse cancel(String email, Long registrationId);
 

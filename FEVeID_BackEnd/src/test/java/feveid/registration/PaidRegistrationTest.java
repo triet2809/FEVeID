@@ -208,6 +208,56 @@ class PaidRegistrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.payment.paymentCode").value(matchesPattern(CODE_PATTERN)));
     }
 
+    // ---------- Khách hỏi trạng thái thanh toán (Bài 18.5) ----------
+
+    @Test
+    void guest_paymentStatus_pending_showsHold_withoutPersonalData() throws Exception {
+        long eventId = publishedEvent(100, 50_000L);
+        String code = guestCode(eventId);
+
+        // Không gửi token: khách không có tài khoản
+        mockMvc.perform(get(paymentStatusUrl(eventId, code)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
+                .andExpect(jsonPath("$.expiresAt").value("2026-11-26T03:15:00Z"))
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.fullName").doesNotExist());
+    }
+
+    @Test
+    void guest_paymentStatus_afterPaid_returnsConfirmed_withoutHold() throws Exception {
+        long eventId = publishedEvent(100, 50_000L);
+        String code = guestCode(eventId);
+        markConfirmed(registrationRepository.findAll().getFirst().getId());
+
+        mockMvc.perform(get(paymentStatusUrl(eventId, code)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONFIRMED"))
+                .andExpect(jsonPath("$.expiresAt").doesNotExist());
+    }
+
+    @Test
+    void guest_paymentStatus_lowercaseCode_works() throws Exception {
+        long eventId = publishedEvent(100, 50_000L);
+        String code = guestCode(eventId);
+
+        mockMvc.perform(get(paymentStatusUrl(eventId, code.toLowerCase())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_PAYMENT"));
+    }
+
+    @Test
+    void guest_paymentStatus_unknownCode_orOtherEvent_returns404() throws Exception {
+        long eventId = publishedEvent(100, 50_000L);
+        long otherEventId = publishedEvent(100, 50_000L);
+        String code = guestCode(eventId);
+
+        mockMvc.perform(get(paymentStatusUrl(eventId, "FEVAAAAAAAA")))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(paymentStatusUrl(otherEventId, code)))
+                .andExpect(status().isNotFound());
+    }
+
     // ---------- Hủy ----------
 
     @Test
@@ -290,6 +340,22 @@ class PaidRegistrationTest extends ApiTestSupport {
     }
 
     // ---------- Hỗ trợ ----------
+
+    private String guestCode(long eventId) throws Exception {
+        String body = mockMvc.perform(post("/api/public/events/" + eventId + "/registrations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Le Khach", "email": "khach@gmail.com", "phone": "0912345678",
+                                 "school": "SE180000"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.payment.paymentCode");
+    }
+
+    private static String paymentStatusUrl(long eventId, String code) {
+        return "/api/public/events/" + eventId + "/registrations/payment-status/" + code;
+    }
 
     private void markConfirmed(long registrationId) {
         jdbcTemplate.update("UPDATE registrations SET status = ? WHERE id = ?",

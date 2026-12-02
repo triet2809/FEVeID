@@ -990,6 +990,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/events/{eventId}/registrations/payment-status/{paymentCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Khách hỏi trạng thái thanh toán theo mã
+         * @description Màn hình QR của khách hỏi lại vài giây một lần để tự chuyển khi đã nhận tiền. Chỉ trả trạng thái + hạn giữ chỗ. 404 nếu mã không thuộc sự kiện này
+         */
+        get: operations["paymentStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/points/me": {
         parameters: {
             query?: never;
@@ -1919,6 +1939,12 @@ export interface components {
             registrationClosesAt: string;
             registrationOpen: boolean;
             phases: components["schemas"]["PhaseResponse"][];
+        };
+        PaymentStatusResponse: {
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "CHECKED_IN" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            /** Format: date-time */
+            expiresAt?: string;
         };
         PointSummaryResponse: {
             /** Format: int64 */
@@ -3607,6 +3633,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PublicEventResponse"];
+                };
+            };
+        };
+    };
+    paymentStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: number;
+                paymentCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentStatusResponse"];
                 };
             };
         };

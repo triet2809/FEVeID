@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -158,6 +159,15 @@ public class RegistrationServiceImpl implements RegistrationService {
                 throw new ConflictException(FULL);
             }
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaymentStatusResponse getPaymentStatus(Long eventId, String paymentCode) {
+        // Mã luôn lưu chữ hoa; người dùng/trình duyệt gửi chữ thường vẫn tìm được
+        return registrationRepository.findByPaymentCodeAndEventId(paymentCode.trim().toUpperCase(Locale.ROOT), eventId)
+                .map(PaymentStatusResponse::from)
+                .orElseThrow(() -> new NotFoundException(REGISTRATION_NOT_FOUND));
     }
 
     // Hủy được khi đăng ký còn hiệu lực và sự kiện còn đang mở đăng ký (requirements 12.2: "hủy trước hạn")
