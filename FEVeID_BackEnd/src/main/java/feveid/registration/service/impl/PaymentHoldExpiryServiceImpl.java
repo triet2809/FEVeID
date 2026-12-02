@@ -22,7 +22,7 @@ public class PaymentHoldExpiryServiceImpl implements PaymentHoldExpiryService {
     //  3. Đổi được > 0 dòng thì log.info số lượng (0 dòng thì im lặng: job chạy mỗi phút, log 0 chỉ thêm rác)
     //  4. Trả về số dòng đã đổi
     // Hàm này cần transaction (câu UPDATE của @Modifying bắt buộc chạy trong transaction, thiếu thì lỗi
-    // TransactionRequiredException) -> gắn annotation gì?
+    // "No active transaction for update or delete query") -> gắn annotation gì?
     //
     // BẪY: đừng làm kiểu "đọc danh sách PENDING quá hạn rồi setStatus(EXPIRED) từng cái". Giữa lúc đọc và lúc
     // ghi, webhook có thể vừa xác nhận đăng ký đó (đã nhận tiền) -> mình ghi đè CONFIRMED thành EXPIRED:
