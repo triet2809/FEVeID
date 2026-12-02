@@ -52,9 +52,9 @@ class PaymentCodesTest {
 
     @Test
     void settings_configuredOnlyWithBankAndAccount() {
-        assertThat(new PaymentSettings("MBBank", "0123456789", "A", 15).isConfigured()).isTrue();
-        assertThat(new PaymentSettings("", "0123456789", "A", 15).isConfigured()).isFalse();
-        assertThat(new PaymentSettings("MBBank", "  ", "A", 15).isConfigured()).isFalse();
-        assertThat(new PaymentSettings("MBBank", "1", "A", 15).getHold()).isEqualTo(Duration.ofMinutes(15));
+        assertThat(new PaymentSettings("MBBank", "0123456789", "A", 15, "").isConfigured()).isTrue();
+        assertThat(new PaymentSettings("", "0123456789", "A", 15, "").isConfigured()).isFalse();
+        assertThat(new PaymentSettings("MBBank", "  ", "A", 15, "").isConfigured()).isFalse();
+        assertThat(new PaymentSettings("MBBank", "1", "A", 15, "").getHold()).isEqualTo(Duration.ofMinutes(15));
     }
 }
