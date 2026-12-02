@@ -1,19 +1,31 @@
-import { Card, Col, Empty, Flex, Progress, Row, Statistic, Tag, Typography, theme } from "antd";
+import { Alert, Card, Col, Empty, Flex, Progress, Row, Statistic, Tag, Typography, theme } from "antd";
 import { Link } from "react-router";
 import type { ClubDashboardResponse } from "../api/types";
+import { ROLE_GROUPS } from "../auth/roles";
+import { useCurrentUser } from "../auth/useMe";
 import { DashboardEventList } from "./DashboardEventList";
 import { MemberStatusStats } from "./MemberStatusStats";
 
 // Top 3 có màu huy chương như trang Bảng xếp hạng
 const MEDALS: Record<number, string> = { 1: "gold", 2: "default", 3: "orange" };
 
-// Dashboard toàn CLB cho HR/BCN (requirements 10). Tuyển CTV, Ticket, Event Proposal thêm khi có module đó
+// Dashboard toàn CLB cho HR/BCN (requirements 10). Tuyển CTV, Ticket thêm khi có module đó
 export function ClubDashboard({ data }: { data: ClubDashboardResponse }) {
   // Thanh dài nhất = ban đông nhất (không chia cho tổng: ban nhỏ vẫn nhìn thấy được)
   const largest = Math.max(1, ...data.byDepartment.map((d) => d.memberCount), data.withoutDepartment);
+  // Chỉ BCN duyệt đề xuất (HR không xem được đề xuất) → chỉ nhắc BCN
+  const canReview = ROLE_GROUPS.proposalReviewers.includes(useCurrentUser().role);
 
   return (
     <Flex vertical gap={16}>
+      {canReview && data.pendingProposals > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          title={`Có ${data.pendingProposals} đề xuất sự kiện chờ duyệt`}
+          action={<Link to="/app/proposals/review">Xem</Link>}
+        />
+      )}
       <Row gutter={[16, 16]}>
         <Col xs={12} lg={6}>
           <Card>

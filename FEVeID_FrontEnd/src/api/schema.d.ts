@@ -45,6 +45,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proposals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Xem một đề xuất
+         * @description Người đề xuất, hoặc BCN (khi đề xuất đã gửi). Kèm lịch sử góp ý của BCN
+         */
+        get: operations["getProposal"];
+        /**
+         * Sửa đề xuất
+         * @description Chỉ người đề xuất, khi DRAFT hoặc REVISION_REQUIRED
+         */
+        put: operations["updateProposal"];
+        post?: never;
+        /**
+         * Xóa bản nháp
+         * @description Chỉ bản nháp chưa gửi lần nào
+         */
+        delete: operations["deleteProposal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications/{id}": {
         parameters: {
             query?: never;
@@ -383,6 +411,90 @@ export interface paths {
          * @description Chỉ sự kiện PUBLIC. 403 nếu sự kiện chỉ dành cho thành viên; 409 nếu ngoài giờ đăng ký, email đã đăng ký, hết chỗ
          */
         post: operations["register_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách đề xuất để duyệt
+         * @description filter: PENDING (mặc định: SUBMITTED + UNDER_REVIEW), REVISION_REQUIRED, DECIDED (APPROVED + REJECTED), ALL. Không bao giờ có bản nháp. Mới gửi trước
+         */
+        get: operations["getProposals"];
+        put?: never;
+        /**
+         * Tạo đề xuất
+         * @description Lưu ở trạng thái DRAFT; chỉ bắt buộc tên
+         */
+        post: operations["createProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proposals/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gửi đề xuất cho BCN
+         * @description DRAFT / REVISION_REQUIRED -> SUBMITTED. Cần đủ mục tiêu, kế hoạch, thời gian, địa điểm
+         */
+        post: operations["submitProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proposals/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ra quyết định
+         * @description Chỉ khi UNDER_REVIEW. REJECTED / REVISION_REQUIRED bắt buộc có nhận xét. APPROVED tạo sự kiện DRAFT điền sẵn, người đề xuất phụ trách
+         */
+        post: operations["decideProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proposals/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nhận duyệt
+         * @description SUBMITTED -> UNDER_REVIEW
+         */
+        post: operations["claimProposal"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1010,6 +1122,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proposals/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đề xuất của tôi
+         * @description Mới sửa trước, gồm cả bản nháp
+         */
+        get: operations["getMyProposals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/points/me": {
         parameters: {
             query?: never;
@@ -1410,6 +1542,70 @@ export interface components {
             /** Format: int64 */
             remaining: number;
         };
+        ProposalRequest: {
+            title: string;
+            objective?: string;
+            planDescription?: string;
+            /** Format: date-time */
+            expectedStartAt?: string;
+            /** Format: date-time */
+            expectedEndAt?: string;
+            expectedLocation?: string;
+            /** Format: int32 */
+            expectedParticipants?: number;
+            /** Format: int64 */
+            estimatedBudget?: number;
+            /** Format: int64 */
+            departmentId?: number;
+            planDocumentUrl?: string;
+        };
+        ProposalResponse: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            objective?: string;
+            planDescription?: string;
+            /** Format: date-time */
+            expectedStartAt?: string;
+            /** Format: date-time */
+            expectedEndAt?: string;
+            expectedLocation?: string;
+            /** Format: int32 */
+            expectedParticipants?: number;
+            /** Format: int64 */
+            estimatedBudget?: number;
+            /** Format: int64 */
+            departmentId?: number;
+            departmentName?: string;
+            planDocumentUrl?: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED";
+            /** Format: int64 */
+            proposerId: number;
+            proposerName: string;
+            proposerEmail: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            reviewerName?: string;
+            /** Format: int64 */
+            eventId?: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            editable: boolean;
+            reviews: components["schemas"]["ProposalReviewResponse"][];
+        };
+        ProposalReviewResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            decision: "APPROVED" | "REJECTED" | "REVISION_REQUIRED";
+            feedback?: string;
+            reviewerName: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         UpdateNotificationRequest: {
             title: string;
             body: string;
@@ -1640,6 +1836,11 @@ export interface components {
             email: string;
             phone: string;
             school: string;
+        };
+        ProposalDecisionRequest: {
+            /** @enum {string} */
+            decision: "APPROVED" | "REJECTED" | "REVISION_REQUIRED";
+            feedback?: string;
         };
         ResolvePaymentRequest: {
             /** @enum {string} */
@@ -1946,6 +2147,26 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
         };
+        ProposalSummaryResponse: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED";
+            /** Format: int64 */
+            proposerId: number;
+            proposerName: string;
+            departmentName?: string;
+            /** Format: date-time */
+            expectedStartAt?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            reviewerName?: string;
+            /** Format: int64 */
+            eventId?: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         PointSummaryResponse: {
             /** Format: int64 */
             memberId: number;
@@ -2183,6 +2404,8 @@ export interface components {
             upcomingEvents: components["schemas"]["DashboardEvent"][];
             currentTermName?: string;
             topMembers: components["schemas"]["LeaderboardEntryResponse"][];
+            /** Format: int64 */
+            pendingProposals: number;
         };
         DashboardDepartmentCount: {
             /** Format: int64 */
@@ -2274,6 +2497,74 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RewardResponse"];
                 };
+            };
+        };
+    };
+    getProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalResponse"];
+                };
+            };
+        };
+    };
+    updateProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalResponse"];
+                };
+            };
+        };
+    };
+    deleteProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2860,6 +3151,122 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RegistrationResponse"];
+                };
+            };
+        };
+    };
+    getProposals: {
+        parameters: {
+            query?: {
+                filter?: "PENDING" | "REVISION_REQUIRED" | "DECIDED" | "ALL";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalSummaryResponse"][];
+                };
+            };
+        };
+    };
+    createProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalResponse"];
+                };
+            };
+        };
+    };
+    submitProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalResponse"];
+                };
+            };
+        };
+    };
+    decideProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalResponse"];
+                };
+            };
+        };
+    };
+    claimProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalResponse"];
                 };
             };
         };
@@ -3656,6 +4063,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PaymentStatusResponse"];
+                };
+            };
+        };
+    };
+    getMyProposals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalSummaryResponse"][];
                 };
             };
         };

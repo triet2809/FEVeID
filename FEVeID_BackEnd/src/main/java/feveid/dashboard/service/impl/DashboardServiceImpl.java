@@ -31,6 +31,8 @@ import feveid.point.dto.LeaderboardEntryResponse;
 import feveid.point.enums.PointTransactionType;
 import feveid.point.repository.PointTransactionRepository;
 import feveid.point.service.PointService;
+import feveid.proposal.enums.ProposalFilter;
+import feveid.proposal.repository.EventProposalRepository;
 import feveid.registration.entity.Registration;
 import feveid.registration.enums.RegistrationStatus;
 import feveid.registration.repository.RegistrationRepository;
@@ -71,6 +73,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final RegistrationRepository registrationRepository;
     private final PointTransactionRepository pointTransactionRepository;
     private final TermRepository termRepository;
+    private final EventProposalRepository proposalRepository;
     private final Clock clock;
 
     // ---------- Member ----------
@@ -211,7 +214,8 @@ public class DashboardServiceImpl implements DashboardService {
                 byStatus.getOrDefault(EventStatus.ONGOING, List.of()),
                 byStatus.getOrDefault(EventStatus.UPCOMING, List.of()),
                 term.map(Term::getName).orElse(null),
-                top);
+                top,
+                proposalRepository.countByStatusIn(ProposalFilter.PENDING.statuses()));
     }
 
     // ---------- dùng chung ----------
