@@ -12,6 +12,9 @@ export function HomePage() {
         <Link to="/events">
           <Button type="primary">Xem sự kiện</Button>
         </Link>
+        <Link to="/recruitment">
+          <Button>Ứng tuyển CTV</Button>
+        </Link>
         <Link to="/app">
           <Button>Vào khu thành viên</Button>
         </Link>

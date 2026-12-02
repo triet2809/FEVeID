@@ -45,6 +45,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recruitment/rounds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xem một đợt tuyển */
+        get: operations["getRound"];
+        /**
+         * Sửa đợt tuyển
+         * @description Sửa được cả khi đang mở
+         */
+        put: operations["updateRound"];
+        post?: never;
+        /**
+         * Xóa đợt tuyển
+         * @description Chỉ khi chưa có đơn nào
+         */
+        delete: operations["deleteRound"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proposals/{id}": {
         parameters: {
             query?: never;
@@ -391,6 +416,50 @@ export interface paths {
          * @description Member: lượt của mình, khi gian hàng còn mở. HR/BCN: lượt của bất kỳ ai, bất cứ lúc nào. 409 nếu đã trao hoặc đã hủy
          */
         post: operations["cancel_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách đợt tuyển
+         * @description Mở đơn muộn nhất trước
+         */
+        get: operations["getRounds"];
+        put?: never;
+        /**
+         * Tạo đợt tuyển
+         * @description Tạo xong ở trạng thái đóng, mở bằng PATCH /{id}/open
+         */
+        post: operations["createRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/recruitment/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nộp đơn ứng tuyển CTV
+         * @description Không cần tài khoản. 409 nếu đợt không nhận đơn hoặc email đã nộp trong đợt; 400 nếu ban không tuyển trong đợt. Gửi email xác nhận sau khi lưu
+         */
+        post: operations["submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -844,6 +913,46 @@ export interface paths {
         patch: operations["changeVisibility"];
         trace?: never;
     };
+    "/api/recruitment/rounds/{id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mở/đóng đợt tuyển
+         * @description Cùng lúc chỉ một đợt mở: đang có đợt khác mở -> 409. Đợt đã quá giờ đóng đơn -> 409
+         */
+        patch: operations["changeOpen"];
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Đổi trạng thái đơn
+         * @description APPLIED -> SCREENING -> INTERVIEW -> PASSED, hoặc REJECTED trước khi có kết quả. Được bỏ qua vòng, không lùi; PASSED/REJECTED thì khóa (409). Giữ nguyên status = chỉ sửa ghi chú
+         */
+        patch: operations["changeStatus"];
+        trace?: never;
+    };
     "/api/notifications/{id}/read": {
         parameters: {
             query?: never;
@@ -881,7 +990,7 @@ export interface paths {
          * Đổi trạng thái thành viên
          * @description CTV/ACTIVE/INACTIVE/DISQUALIFIED theo luật chuyển trạng thái
          */
-        patch: operations["changeStatus"];
+        patch: operations["changeStatus_1"];
         trace?: never;
     };
     "/api/members/{id}/role": {
@@ -1054,6 +1163,86 @@ export interface paths {
          * @description Mọi kỳ, mới nhất trước, gồm cả lượt đã hủy
          */
         get: operations["getMyRedemptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/rounds/{roundId}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách ứng viên của một đợt
+         * @description Mới nộp trước. Bỏ trống departmentId/status = không lọc. Trưởng/Phó ban: mặc định ban mình, chọn ban khác -> 403
+         */
+        get: operations["getApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/rounds/{roundId}/applications/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Xuất CSV danh sách ứng viên
+         * @description Cùng bộ lọc với danh sách. Mở được bằng Excel
+         */
+        get: operations["export_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recruitment/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chi tiết hồ sơ ứng viên
+         * @description Đơn vào ban khác (với Trưởng/Phó ban) -> 404
+         */
+        get: operations["getApplication"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/recruitment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đợt tuyển đang mở
+         * @description accepting=false nếu chưa tới giờ mở đơn hoặc đã quá giờ đóng đơn. Không có đợt mở -> 204
+         */
+        get: operations["getOpenRound"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1542,6 +1731,37 @@ export interface components {
             /** Format: int64 */
             remaining: number;
         };
+        RoundRequest: {
+            name: string;
+            description?: string;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: date-time */
+            closesAt: string;
+            departmentIds: number[];
+        };
+        RecruitmentDepartment: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        RoundResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description?: string;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: date-time */
+            closesAt: string;
+            open: boolean;
+            accepting: boolean;
+            departments: components["schemas"]["RecruitmentDepartment"][];
+            /** Format: int64 */
+            applicationCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
         ProposalRequest: {
             title: string;
             objective?: string;
@@ -1825,6 +2045,28 @@ export interface components {
             amount?: number;
             payment?: components["schemas"]["PaymentInstructions"];
         };
+        ApplicationRequest: {
+            /** Format: int64 */
+            roundId: number;
+            /** Format: int64 */
+            departmentId: number;
+            fullName: string;
+            /** Format: email */
+            email: string;
+            phone: string;
+            studentCode?: string;
+            school: string;
+            major: string;
+            cohort: string;
+            introduction: string;
+            cvUrl?: string;
+            website?: string;
+        };
+        ApplicationSubmittedResponse: {
+            roundName: string;
+            departmentName: string;
+            email: string;
+        };
         GuestRegistrationRequest: {
             fullName: string;
             /** Format: email */
@@ -2028,6 +2270,41 @@ export interface components {
         RewardVisibilityRequest: {
             hidden: boolean;
         };
+        RoundOpenRequest: {
+            open: boolean;
+        };
+        ApplicationStatusRequest: {
+            /** @enum {string} */
+            status: "APPLIED" | "SCREENING" | "INTERVIEW" | "PASSED" | "REJECTED";
+            note?: string;
+        };
+        ApplicationResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            roundId: number;
+            roundName: string;
+            /** Format: int64 */
+            departmentId: number;
+            departmentName: string;
+            fullName: string;
+            email: string;
+            phone: string;
+            studentCode?: string;
+            school: string;
+            major: string;
+            cohort: string;
+            introduction: string;
+            cvUrl?: string;
+            /** @enum {string} */
+            status: "APPLIED" | "SCREENING" | "INTERVIEW" | "PASSED" | "REJECTED";
+            note?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            manageable: boolean;
+        };
         MarkReadRequest: {
             read: boolean;
         };
@@ -2108,6 +2385,33 @@ export interface components {
             /** Format: int64 */
             amount?: number;
             payment?: components["schemas"]["PaymentInstructions"];
+        };
+        ApplicationSummaryResponse: {
+            /** Format: int64 */
+            id: number;
+            fullName: string;
+            email: string;
+            phone: string;
+            school: string;
+            /** Format: int64 */
+            departmentId: number;
+            departmentName: string;
+            /** @enum {string} */
+            status: "APPLIED" | "SCREENING" | "INTERVIEW" | "PASSED" | "REJECTED";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PublicRoundResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description?: string;
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: date-time */
+            closesAt: string;
+            accepting: boolean;
+            departments: components["schemas"]["RecruitmentDepartment"][];
         };
         PublicEventResponse: {
             /** Format: int64 */
@@ -2491,6 +2795,74 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RewardResponse"];
                 };
+            };
+        };
+    };
+    getRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoundResponse"];
+                };
+            };
+        };
+    };
+    updateRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoundResponse"];
+                };
+            };
+        };
+    };
+    deleteRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3123,6 +3495,74 @@ export interface operations {
             };
         };
     };
+    getRounds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoundResponse"][];
+                };
+            };
+        };
+    };
+    createRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoundResponse"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApplicationSubmittedResponse"];
+                };
+            };
+        };
+    };
     register_1: {
         parameters: {
             query?: never;
@@ -3725,6 +4165,58 @@ export interface operations {
             };
         };
     };
+    changeOpen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundOpenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoundResponse"];
+                };
+            };
+        };
+    };
+    changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApplicationResponse"];
+                };
+            };
+        };
+    };
     markRead: {
         parameters: {
             query?: never;
@@ -3749,7 +4241,7 @@ export interface operations {
             };
         };
     };
-    changeStatus: {
+    changeStatus_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3989,6 +4481,98 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RedemptionResponse"][];
+                };
+            };
+        };
+    };
+    getApplications: {
+        parameters: {
+            query?: {
+                departmentId?: number;
+                status?: "APPLIED" | "SCREENING" | "INTERVIEW" | "PASSED" | "REJECTED";
+            };
+            header?: never;
+            path: {
+                roundId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApplicationSummaryResponse"][];
+                };
+            };
+        };
+    };
+    export_1: {
+        parameters: {
+            query?: {
+                departmentId?: number;
+                status?: "APPLIED" | "SCREENING" | "INTERVIEW" | "PASSED" | "REJECTED";
+            };
+            header?: never;
+            path: {
+                roundId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    getApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApplicationResponse"];
+                };
+            };
+        };
+    };
+    getOpenRound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicRoundResponse"];
                 };
             };
         };

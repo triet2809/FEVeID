@@ -33,6 +33,11 @@ import { ShopPage } from "./pages/ShopPage";
 import { RewardManagementPage } from "./pages/shop/RewardManagementPage";
 import { PublicEventDetailPage } from "./pages/public/PublicEventDetailPage";
 import { PublicEventListPage } from "./pages/public/PublicEventListPage";
+import { RecruitmentPage } from "./pages/public/RecruitmentPage";
+import { ApplicationDetailPage } from "./pages/recruitment/ApplicationDetailPage";
+import { RecruitmentRoundsPage } from "./pages/recruitment/RecruitmentRoundsPage";
+import { RoundApplicationsPage } from "./pages/recruitment/RoundApplicationsPage";
+import { RequireRecruitmentAccess } from "./recruitment/RequireRecruitmentAccess";
 
 // Bảng định tuyến (giống các @GetMapping, nhưng chọn TRANG để vẽ). Route lồng nhau = đi qua từng lớp:
 //   /app/members → RequireAuth (đã đăng nhập?) → AppLayout (vẽ khung) → RequireRole (đúng role?) → trang
@@ -46,6 +51,7 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/events" element={<PublicEventListPage />} />
         <Route path="/events/:id" element={<PublicEventDetailPage />} />
+        <Route path="/recruitment" element={<RecruitmentPage />} />
       </Route>
 
       {/* Khu nội bộ: mọi URL bắt đầu bằng /app phải đăng nhập */}
@@ -93,6 +99,13 @@ export default function App() {
           {/* Duyệt đề xuất: chỉ Ban Chủ nhiệm. "proposals/review" cố định nên được ưu tiên hơn "proposals/:id" */}
           <Route element={<RequireRole roles={ROLE_GROUPS.proposalReviewers} />}>
             <Route path="proposals/review" element={<ProposalReviewPage />} />
+          </Route>
+
+          {/* Tuyển CTV: HR/BCN quản lý, Trưởng/Phó ban chỉ xem đơn vào ban mình (chức vụ trong ban → guard riêng) */}
+          <Route element={<RequireRecruitmentAccess />}>
+            <Route path="recruitment" element={<RecruitmentRoundsPage />} />
+            <Route path="recruitment/rounds/:id" element={<RoundApplicationsPage />} />
+            <Route path="recruitment/applications/:id" element={<ApplicationDetailPage />} />
           </Route>
 
           {/* Đối soát thanh toán chuyển khoản: HR và Ban Chủ nhiệm */}
