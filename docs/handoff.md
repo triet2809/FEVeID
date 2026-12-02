@@ -65,8 +65,11 @@ Chủ dự án là sinh viên năm 3, đây là dự án thật đầu tiên. M�
 | 15 | Shop đổi quà (15.1 bảng + quản lý quà + xem gian hàng, 15.2 học tranh chấp + test trước, 15.3 lõi đổi/hủy, 15.4 HR danh sách đăng ký + trao quà + CSV, 15.5 frontend, 15.6 bảng xếp hạng) | ✅ PR #74–#78 |
 | 16 | Personal Journey (16.1 lịch sử vai trò/trạng thái, 16.2 API Journey + timeline, 16.3 trang Hành trình) | ✅ PR #79, #81, #82 |
 | 17 | Dashboard + Thông báo (17.1 dashboard từ dữ liệu đã có, 17.2 bảng `notifications` + API, 17.3 tự phát thông báo, 17.4 email bất đồng bộ, 17.5 chuông + trang Thông báo) | ✅ PR #83, #84, #85, #87 (+ sửa lỗi sau review: nhánh `fix/notification-ui-bugs`) |
-| 18 | VietQR (18.1 giá vé + PENDING_PAYMENT, 18.2 webhook SePay, 18.3 job hết hạn, 18.4 đối soát + email, 18.5 giao diện QR) | 🚧 18.1–18.4 xong (PR #89–#92); 18.5 nhánh `feat/payment-ui` chờ review |
-| 19–22 | Event Proposal, tuyển CTV, Awards, Ticket | |
+| 18 | VietQR (18.1 giá vé + PENDING_PAYMENT, 18.2 webhook SePay, 18.3 job hết hạn, 18.4 đối soát + email, 18.5 giao diện QR) | ✅ PR #89–#93 |
+| 19 | Event Proposal: member nộp đề xuất, BCN duyệt (requirements 2.5, 5.3) | ⏭️ việc tiếp theo (chốt 03/12) |
+| 20 | Tuyển CTV: mở sớm form ứng tuyển cho khách + HR xem đơn (requirements 1, 4.2) | ⏭️ việc tiếp theo (chốt 03/12) |
+| — | Awards / danh hiệu (requirements 7) | ❌ không làm (chủ dự án chốt 03/12) |
+| — | Ticket (requirements 2.6, 4.3, 5.4, 9) | ⏸️ để sau, chỉ làm khi cần (chốt 03/12) |
 
 Lịch dự kiến (khoảng 6h/ngày; đầu mỗi tuần xem lại tốc độ): tuần 1 (1–7/11) xong Bài 5–7 · tuần 2 Bài 8 + React cơ bản + Bài 9 · tuần 3 Bài 10–12 · tuần 4 Bài 13–14 → MVP khoảng **28/11/2026** · tháng 12 Bài 15–22.
 
@@ -92,7 +95,19 @@ Ngày 01/12: xong Bài 16 và Bài 17.1–17.4 (dashboard, thông báo backend, 
 
 ## Trạng thái hiện tại
 
-_Cập nhật: 2026-12-02 khuya (trên laptop Windows). 18.1 (#89), 18.2 (#90), 18.3 (#91), 18.4 (#92) đã merge. **18.5 – giao diện thanh toán: Claude viết xong** trên nhánh `feat/payment-ui` (backend 640/640 xanh, lint + build xanh, đã bấm thử). Bước tiếp theo: chủ dự án đọc bản đồ luồng 18.5 + trả lời 3 câu hỏi kiểm tra → mở PR → merge là **xong Bài 18**. Câu hỏi 18.4 vẫn chưa trả lời (đã merge)._
+_Cập nhật: 2026-12-03 (trên laptop Windows). **Bài 18 – VietQR xong** (#89–#93; câu hỏi kiểm tra 18.4 và 18.5 chưa trả lời, đã merge). **Việc tiếp theo (chủ dự án chốt 03/12, sẽ làm ở phiên khác): Bài 19 Event Proposal + Bài 20 form ứng tuyển CTV cho khách**, ghi chú phạm vi ở mục ngay dưới. Danh hiệu: không làm. Ticket: để sau, làm khi cần._
+
+- **Kế hoạch Bài 19 + 20 (ghi 03/12, chưa bắt đầu code).** Chủ dự án nhờ Claude làm trọn (như Bài 13–18), cuối mỗi bài vẫn có bản đồ luồng + câu hỏi kiểm tra. **Đầu phiên: hỏi chủ dự án làm bài nào trước** (chữ "mở form CTV **sớm**" gợi ý CLB sắp tuyển → có thể làm Bài 20 trước), và chốt các câu "cần hỏi" bên dưới (đã kèm đề xuất của Claude, chủ dự án chỉ cần đồng ý/đổi).
+  - **Bài 19 – Event Proposal (requirements 2.5, 5.3; state machine `DRAFT → SUBMITTED → UNDER_REVIEW → APPROVED / REJECTED` + `REVISION_REQUIRED`):**
+    - Phạm vi: mọi member tạo đề xuất (tên, mục tiêu, mô tả kế hoạch, thời gian + địa điểm dự kiến, quy mô, ngân sách dự kiến, ban phụ trách, tài liệu kế hoạch), lưu nháp, gửi; theo dõi trạng thái; sửa rồi gửi lại khi bị `REVISION_REQUIRED`. BCN xem danh sách đề xuất mới, nhận xét duyệt, Approve / Reject / Yêu cầu chỉnh sửa kèm feedback; **Approve → tạo Event `DRAFT`** điền sẵn từ đề xuất (đề xuất giữ `event_id`).
+    - Đề xuất thiết kế: bảng `event_proposals` + bảng lịch sử `proposal_reviews` (append-only: ai, quyết định gì, feedback, lúc nào — để người đề xuất xem lại các lần góp ý). Đổi trạng thái bằng câu UPDATE có điều kiện / khóa dòng (2 BCN cùng bấm duyệt, người gửi sửa đúng lúc BCN duyệt) — cùng ý với 18.3. Thông báo trong app (dùng lại `notifyMembers` Bài 17): gửi → BCN; mỗi quyết định → người đề xuất. Thêm số liệu đề xuất vào dashboard BCN (17.1 đã chừa chỗ).
+    - Cần hỏi: (a) tài liệu kế hoạch là **link Google Drive/Docs** (Claude đề xuất, nhanh, CLB vốn dùng Drive) hay upload file PDF qua Cloudinary; (b) `UNDER_REVIEW` do BCN bấm "Nhận duyệt" (Claude đề xuất: không đổi trạng thái trong một lệnh GET) hay tự chuyển khi BCN mở; (c) ai làm owner của Event được tạo — người đề xuất (đề xuất) hay để trống; (d) HR có được xem đề xuất không (requirements chỉ ghi BCN).
+  - **Bài 20 – Form ứng tuyển CTV cho khách, mở sớm (requirements 1 "xem đợt tuyển đang mở, ứng tuyển CTV", 4.2; state machine ứng viên `APPLIED → SCREENING → INTERVIEW → PASSED / REJECTED`):**
+    - Phạm vi đợt đầu (đủ để CLB mở đơn sớm): HR tạo **đợt tuyển** (tên, giờ mở/đóng đơn, các ban đang tuyển, mở/đóng tay); trang công khai `/recruitment` (trong `PublicLayout`, chưa cần hiệu ứng của Bài 14b) hiện đợt đang mở + **form ứng tuyển không cần tài khoản** (họ tên, email, SĐT, MSSV/trường, ngành + khóa, ban mong muốn, giới thiệu bản thân / lý do, link CV/portfolio tùy chọn); email xác nhận đã nhận đơn (dùng lại mailer 17.4); HR xem danh sách ứng viên, lọc theo ban/trạng thái, xem chi tiết, đổi trạng thái, xuất CSV (mẫu `downloadFile` Bài 15.4).
+    - Để sau (chưa làm đợt đầu): duyệt ứng viên PASSED thành CTV = tạo tài khoản + gán ban (dùng lại tạo tài khoản 14.7 + gán ban 7.2), email kết quả, CTV → thành viên chính thức.
+    - Đề xuất thiết kế: `recruitment_rounds`, `recruitment_round_departments`, `applications`; unique (đợt, email) để không nộp trùng; API POST công khai thêm vào `permitAll` như `GuestRegistrationController`; chống spam form công khai bằng ô bẫy (honeypot) + chặn trùng email, chưa cần CAPTCHA.
+    - Cần hỏi: (a) chọn **1 ban hay 2 nguyện vọng** (Claude đề xuất: nguyện vọng 1 bắt buộc + nguyện vọng 2 tùy chọn); (b) cùng lúc chỉ có **một đợt mở** (đề xuất: đúng, đơn giản cho trang công khai); (c) câu hỏi riêng theo từng ban (form động) — đề xuất **không** ở đợt đầu, để vào ô giới thiệu; (d) ai xem/đổi trạng thái đơn: HR + BCN (đề xuất), Trưởng/Phó ban có xem đơn vào ban mình không.
+  - **Đã bỏ / hoãn:** Awards (requirements 7) **không làm** → ô "Danh hiệu" trong Hành trình (`JourneyView`, hiện "Chưa có") nên ẩn đi khi tiện; Ticket hoãn tới khi cần. Bản thiết kế danh hiệu Claude đề xuất 03/12 (2 bảng `award_types` + `member_awards`, thu hồi mềm) không dùng nữa.
 
 - **Tóm tắt nhanh:** MVP đã đủ code (#68–#72 đã merge). 14.6 (deploy) vẫn chờ VNNIC cấp phát tên miền `fpteventclub.id.vn`. **Bài 15 – Shop xong** (#74–#78). **Bài 16 – Personal Journey xong** (#79, #81, #82). **Bài 17 – Dashboard + Thông báo xong** (#83–#88). Tên miền sẵn sàng thì dừng để làm 14.6 (các bước ở mục Bài 14 bên dưới).
 - **Bài 18 – Sự kiện có phí: VietQR + webhook (01/12, requirements 12.1, 12.2; loại 3 tiền/bảo mật):**
