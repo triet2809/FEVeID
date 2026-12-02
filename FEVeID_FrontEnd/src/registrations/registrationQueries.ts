@@ -1,13 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App } from "antd";
-import { errorMessage } from "../api/client";
-import type { CheckInCodeResponse, RegistrationResponse } from "../api/types";
+import { errorMessage, HttpError } from "../api/client";
+import type {
+  CheckInCodeResponse,
+  MyRegistrationResponse,
+  RegistrationResponse,
+} from "../api/types";
 import { useMe } from "../auth/useMe";
 import {
   cancelRegistration,
   checkInManually,
   fetchCheckInCode,
   fetchEventRegistrations,
+  fetchGuestPaymentStatus,
   fetchMyRegistrations,
   fetchPublicEvent,
   fetchPublicEvents,
@@ -47,12 +52,45 @@ export function usePublicEvent(id: number) {
   });
 }
 
-// enabled: false với khách (không có "sự kiện của tôi", gọi sẽ bị 401)
+export const guestPaymentStatusKey = (eventId: number, paymentCode: string) =>
+  ["guest-payment-status", eventId, paymentCode] as const;
+
+// Đang chờ thanh toán thì hỏi lại "đã nhận tiền chưa" mỗi 5 giây (Bài 18.5). Tiền về qua webhook ở backend,
+// trình duyệt không được ai báo → phải tự hỏi (polling). Tab bị ẩn (điện thoại chuyển sang app ngân hàng) thì
+// TanStack Query tạm ngừng hỏi, quay lại tab là hỏi ngay (refetchOnWindowFocus mặc định bật)
+const PAYMENT_POLL_MS = 5_000;
+
+// enabled: false với khách (không có "sự kiện của tôi", gọi sẽ bị 401).
+// Chỉ hỏi định kỳ khi có ít nhất một đăng ký PENDING_PAYMENT; thanh toán xong (hoặc hết hạn) là tự dừng
 export function useMyRegistrations(enabled = true) {
   return useQuery({
     queryKey: MY_REGISTRATIONS_KEY,
     queryFn: fetchMyRegistrations,
     enabled,
+    refetchInterval: (query) =>
+      hasPendingPayment(query.state.data) ? PAYMENT_POLL_MS : false,
+  });
+}
+
+function hasPendingPayment(data: MyRegistrationResponse[] | undefined) {
+  return data?.some((r) => r.status === "PENDING_PAYMENT") ?? false;
+}
+
+// Khách: hỏi theo mã thanh toán (API công khai, chỉ trả trạng thái). Dừng hỏi khi đã có kết quả cuối cùng
+// (hết PENDING_PAYMENT) hoặc mã không còn (404); lỗi mạng thì vẫn hỏi tiếp.
+// retry: false → không thử lại dồn dập 3 lần, đợi tới lượt hỏi 5 giây sau
+export function useGuestPaymentStatus(eventId: number, paymentCode: string) {
+  return useQuery({
+    queryKey: guestPaymentStatusKey(eventId, paymentCode),
+    queryFn: () => fetchGuestPaymentStatus(eventId, paymentCode),
+    refetchInterval: (query) => {
+      const { data, error } = query.state;
+      if (error instanceof HttpError && error.status === 404) return false;
+      if (data && data.status !== "PENDING_PAYMENT") return false;
+      return PAYMENT_POLL_MS;
+    },
+    retry: false,
+    staleTime: 0,
   });
 }
 
@@ -109,9 +147,10 @@ export function useManualCheckIn(eventId: number) {
 }
 
 // Đăng ký / hủy xong: danh sách "của tôi" và danh sách đăng ký của sự kiện (trang HR) đều đã cũ → tải lại
+// successMessage là hàm khi lời báo tùy kết quả (sự kiện có phí: "đã giữ chỗ" thay vì "đăng ký thành công")
 export function useRegistrationMutation<TVariables>(
   mutationFn: (variables: TVariables) => Promise<RegistrationResponse>,
-  successMessage: string,
+  successMessage: string | ((registration: RegistrationResponse) => string),
 ) {
   const queryClient = useQueryClient();
   const { message } = App.useApp();
@@ -123,7 +162,11 @@ export function useRegistrationMutation<TVariables>(
       queryClient.invalidateQueries({
         queryKey: eventRegistrationsKey(registration.eventId),
       });
-      message.success(successMessage);
+      message.success(
+        typeof successMessage === "function"
+          ? successMessage(registration)
+          : successMessage,
+      );
     },
     // vd 409 "Sự kiện đã hết chỗ", "Bạn đã đăng ký sự kiện này rồi"
     onError: (err) => message.error(errorMessage(err)),

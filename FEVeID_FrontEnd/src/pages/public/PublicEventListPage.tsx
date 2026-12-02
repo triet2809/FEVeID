@@ -16,6 +16,7 @@ import { Link, useSearchParams } from "react-router";
 import { errorMessage } from "../../api/client";
 import type { EventStatus, PublicEventResponse } from "../../api/types";
 import { bannerThumb, STATUS_TAGS } from "../../events/eventLabels";
+import { formatPrice } from "../../lib/money";
 import { formatDateTime } from "../../lib/time";
 import { usePublicEvents } from "../../registrations/registrationQueries";
 
@@ -115,6 +116,9 @@ function EventCard({ event }: { event: PublicEventResponse }) {
             <Tag color={status.color}>{status.label}</Tag>
             {event.registrationOpen && <Tag color="green">Đang mở đăng ký</Tag>}
             {event.visibility === "INTERNAL" && <Tag>Chỉ thành viên</Tag>}
+            <Tag color={event.price > 0 ? "orange" : undefined}>
+              {formatPrice(event.price)}
+            </Tag>
           </Flex>
           <Typography.Title
             level={5}

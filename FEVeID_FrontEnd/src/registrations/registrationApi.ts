@@ -6,6 +6,7 @@ import type {
   EventStatus,
   GuestRegistrationRequest,
   MyRegistrationResponse,
+  PaymentStatusResponse,
   PublicEventResponse,
   RegistrationResponse,
 } from "../api/types";
@@ -49,6 +50,16 @@ export function registerAsGuest(
   return api.post<RegistrationResponse>(
     `/api/public/events/${eventId}/registrations`,
     request,
+  );
+}
+
+// Khách đang ở màn hình QR: chỉ có mã thanh toán trong tay (không có tài khoản để gọi /me). 404 nếu mã lạ
+export function fetchGuestPaymentStatus(
+  eventId: number,
+  paymentCode: string,
+): Promise<PaymentStatusResponse> {
+  return api.get<PaymentStatusResponse>(
+    `/api/public/events/${eventId}/registrations/payment-status/${encodeURIComponent(paymentCode)}`,
   );
 }
 

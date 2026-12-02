@@ -19,6 +19,7 @@ import {
   phaseNameToShow,
   STATUS_TAGS,
 } from "../../events/eventLabels";
+import { formatPrice } from "../../lib/money";
 import { formatDateTime } from "../../lib/time";
 import { RegistrationPanel } from "../../registrations/RegistrationPanel";
 import { usePublicEvent } from "../../registrations/registrationQueries";
@@ -109,6 +110,11 @@ function PublicEventDetail({ event }: { event: PublicEventResponse }) {
                   key: "registration",
                   label: "Đăng ký",
                   children: `${formatDateTime(event.registrationOpensAt)} → ${formatDateTime(event.registrationClosesAt)}`,
+                },
+                {
+                  key: "price",
+                  label: "Phí tham gia",
+                  children: formatPrice(event.price),
                 },
                 {
                   key: "capacity",

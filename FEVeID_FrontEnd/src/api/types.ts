@@ -28,6 +28,9 @@ export type PhaseKind = PhaseResponse["kind"]; // UPCOMING | ONGOING | COMPLETED
 export type PublicEventResponse = Schemas["PublicEventResponse"];
 export type RegistrationResponse = Schemas["RegistrationResponse"];
 export type RegistrationStatus = RegistrationResponse["status"]; // CONFIRMED | CANCELLED | ...
+// Sự kiện có phí (Bài 18): thông tin chuyển khoản + trạng thái cho màn hình QR của khách
+export type PaymentInstructions = Schemas["PaymentInstructions"];
+export type PaymentStatusResponse = Schemas["PaymentStatusResponse"];
 export type GuestRegistrationRequest = Schemas["GuestRegistrationRequest"];
 export type MyRegistrationResponse = Schemas["MyRegistrationResponse"];
 export type EventRegistrationResponse = Schemas["EventRegistrationResponse"];

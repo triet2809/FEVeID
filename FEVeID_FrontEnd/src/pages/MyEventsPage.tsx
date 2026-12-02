@@ -13,6 +13,7 @@ import { Link } from "react-router";
 import { errorMessage } from "../api/client";
 import type { MyRegistrationResponse } from "../api/types";
 import { STATUS_TAGS } from "../events/eventLabels";
+import { formatVnd } from "../lib/money";
 import { formatDateTime } from "../lib/time";
 import { REGISTRATION_STATUS_TAGS } from "../registrations/registrationLabels";
 import {
@@ -20,7 +21,8 @@ import {
   useMyRegistrations,
 } from "../registrations/registrationQueries";
 
-// /app/my-events: các sự kiện mình đã đăng ký (requirements 2.4). Wishlist "quan tâm" làm sau
+// /app/my-events: các sự kiện mình đã đăng ký (requirements 2.4). Wishlist "quan tâm" làm sau.
+// Có đăng ký đang chờ thanh toán thì useMyRegistrations tự hỏi lại 5 giây/lần → trạng thái tự đổi khi nhận tiền
 export function MyEventsPage() {
   const mine = useMyRegistrations();
   const cancel = useCancelRegistration();
@@ -58,27 +60,44 @@ export function MyEventsPage() {
       ),
     },
     {
+      title: "Phí",
+      dataIndex: "amount",
+      render: (amount?: number) =>
+        amount != null ? formatVnd(amount) : "Miễn phí",
+    },
+    {
       title: "",
       key: "actions",
-      render: (_, row) =>
-        row.cancellable && (
-          <Popconfirm
-            title="Hủy đăng ký?"
-            okText="Hủy đăng ký"
-            okButtonProps={{ danger: true }}
-            cancelText="Không"
-            onConfirm={() => cancel.mutate(row.id)}
-          >
-            {/* Chỉ quay ở đúng dòng đang hủy (variables = id vừa gửi đi) */}
-            <Button
-              danger
-              size="small"
-              loading={cancel.isPending && cancel.variables === row.id}
+      render: (_, row) => (
+        <Flex gap={8}>
+          {/* Mã QR + đếm ngược nằm ở trang sự kiện (RegistrationPanel), khỏi làm thêm một màn hình nữa */}
+          {row.status === "PENDING_PAYMENT" && (
+            <Link to={`/events/${row.event.id}`}>
+              <Button type="primary" size="small">
+                Thanh toán
+              </Button>
+            </Link>
+          )}
+          {row.cancellable && (
+            <Popconfirm
+              title="Hủy đăng ký?"
+              okText="Hủy đăng ký"
+              okButtonProps={{ danger: true }}
+              cancelText="Không"
+              onConfirm={() => cancel.mutate(row.id)}
             >
-              Hủy
-            </Button>
-          </Popconfirm>
-        ),
+              {/* Chỉ quay ở đúng dòng đang hủy (variables = id vừa gửi đi) */}
+              <Button
+                danger
+                size="small"
+                loading={cancel.isPending && cancel.variables === row.id}
+              >
+                Hủy
+              </Button>
+            </Popconfirm>
+          )}
+        </Flex>
+      ),
     },
   ];
 

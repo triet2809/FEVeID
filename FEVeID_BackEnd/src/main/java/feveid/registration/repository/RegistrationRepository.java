@@ -46,6 +46,9 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     // Sinh mã thanh toán mới: trùng mã cũ (rất hiếm) thì sinh lại (Bài 18.1)
     boolean existsByPaymentCode(String paymentCode);
 
+    // Khách hỏi trạng thái thanh toán (Bài 18.5): chỉ đọc nên không khóa. Mã phải thuộc đúng sự kiện trên URL
+    Optional<Registration> findByPaymentCodeAndEventId(String paymentCode, Long eventId);
+
     // ---------- Webhook thanh toán (Bài 18.2) ----------
 
     // SELECT ... FOR UPDATE theo mã thanh toán: webhook xác nhận và member bấm Hủy cùng lúc thì một bên phải ĐỢI
