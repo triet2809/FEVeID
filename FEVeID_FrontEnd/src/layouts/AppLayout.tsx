@@ -1,5 +1,7 @@
 import {
+  AuditOutlined,
   BellOutlined,
+  BulbOutlined,
   CalendarOutlined,
   CarryOutOutlined,
   CrownOutlined,
@@ -44,6 +46,7 @@ const MENU: MenuEntry[] = [
   { path: "/app/my-events", label: "Sự kiện của tôi", icon: <ScheduleOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/points", label: "Điểm của tôi", icon: <StarOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/shop", label: "Đổi quà", icon: <GiftOutlined />, roles: ROLE_GROUPS.all },
+  { path: "/app/proposals", label: "Đề xuất sự kiện", icon: <BulbOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/notifications", label: "Thông báo", icon: <BellOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/notifications/manage", label: "Đăng thông báo", icon: <NotificationOutlined />, roles: ROLE_GROUPS.all, posterOnly: true },
   // Ra khu công khai (PublicLayout, có nút "Khu thành viên" để quay lại)
@@ -55,6 +58,7 @@ const MENU: MenuEntry[] = [
   { path: "/app/events", label: "Sự kiện", icon: <CarryOutOutlined />, roles: ROLE_GROUPS.eventManagers },
   { path: "/app/shop-admin", label: "Quản lý shop", icon: <ShopOutlined />, roles: ROLE_GROUPS.shopManagers },
   { path: "/app/payments", label: "Đối soát thanh toán", icon: <TransactionOutlined />, roles: ROLE_GROUPS.paymentManagers },
+  { path: "/app/proposals/review", label: "Duyệt đề xuất", icon: <AuditOutlined />, roles: ROLE_GROUPS.proposalReviewers },
 ];
 
 // Mục menu ứng với URL hiện tại: /app/events/12 vẫn tô đậm "Sự kiện".

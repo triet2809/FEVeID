@@ -24,6 +24,10 @@ import { NotificationManagementPage } from "./pages/NotificationManagementPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { PaymentReconciliationPage } from "./pages/PaymentReconciliationPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { MyProposalsPage } from "./pages/proposals/MyProposalsPage";
+import { ProposalCreatePage } from "./pages/proposals/ProposalCreatePage";
+import { ProposalDetailPage } from "./pages/proposals/ProposalDetailPage";
+import { ProposalReviewPage } from "./pages/proposals/ProposalReviewPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ShopPage } from "./pages/ShopPage";
 import { RewardManagementPage } from "./pages/shop/RewardManagementPage";
@@ -57,6 +61,10 @@ export default function App() {
           <Route path="notifications" element={<NotificationsPage />} />
           {/* BCN + Trưởng/Phó ban: chức vụ trong ban không phải role nên không dùng RequireRole, trang tự kiểm tra */}
           <Route path="notifications/manage" element={<NotificationManagementPage />} />
+          {/* Đề xuất sự kiện: mọi thành viên. Trang chi tiết dùng chung cho người gửi và BCN (backend lọc ai xem được) */}
+          <Route path="proposals" element={<MyProposalsPage />} />
+          <Route path="proposals/new" element={<ProposalCreatePage />} />
+          <Route path="proposals/:id" element={<ProposalDetailPage />} />
           {/* Mở từ link trong QR check-in (không có mục menu) */}
           <Route path="check-in" element={<CheckInPage />} />
 
@@ -80,6 +88,11 @@ export default function App() {
           {/* Quản lý shop đổi quà: HR và Ban Chủ nhiệm */}
           <Route element={<RequireRole roles={ROLE_GROUPS.shopManagers} />}>
             <Route path="shop-admin" element={<RewardManagementPage />} />
+          </Route>
+
+          {/* Duyệt đề xuất: chỉ Ban Chủ nhiệm. "proposals/review" cố định nên được ưu tiên hơn "proposals/:id" */}
+          <Route element={<RequireRole roles={ROLE_GROUPS.proposalReviewers} />}>
+            <Route path="proposals/review" element={<ProposalReviewPage />} />
           </Route>
 
           {/* Đối soát thanh toán chuyển khoản: HR và Ban Chủ nhiệm */}

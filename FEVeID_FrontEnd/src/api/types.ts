@@ -103,3 +103,14 @@ export type PaymentResolution = ResolvePaymentRequest["resolution"]; // CONFIRME
 // Tham số ?filter= là enum trên URL, không có schema riêng → lấy từ phần paths
 type PaymentTransactionsQuery = NonNullable<paths["/api/payments/transactions"]["get"]["parameters"]["query"]>;
 export type PaymentTransactionFilter = NonNullable<PaymentTransactionsQuery["filter"]>; // NEEDS_REVIEW | RESOLVED | ALL
+
+// Event Proposal (Bài 19)
+export type ProposalRequest = Schemas["ProposalRequest"];
+export type ProposalResponse = Schemas["ProposalResponse"];
+export type ProposalSummaryResponse = Schemas["ProposalSummaryResponse"];
+export type ProposalReviewResponse = Schemas["ProposalReviewResponse"];
+export type ProposalDecisionRequest = Schemas["ProposalDecisionRequest"];
+export type ProposalStatus = ProposalResponse["status"]; // DRAFT | SUBMITTED | UNDER_REVIEW | APPROVED | ...
+export type ProposalDecision = ProposalDecisionRequest["decision"]; // APPROVED | REJECTED | REVISION_REQUIRED
+type ProposalsQuery = NonNullable<paths["/api/proposals"]["get"]["parameters"]["query"]>;
+export type ProposalFilter = NonNullable<ProposalsQuery["filter"]>; // PENDING | REVISION_REQUIRED | DECIDED | ALL
