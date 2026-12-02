@@ -13,6 +13,7 @@ import {
   ShopOutlined,
   StarOutlined,
   TeamOutlined,
+  TransactionOutlined,
   TrophyOutlined,
   UserOutlined,
 } from "@ant-design/icons";
@@ -53,6 +54,7 @@ const MENU: MenuEntry[] = [
   { path: "/app/leaderboard", label: "Bảng xếp hạng", icon: <CrownOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/events", label: "Sự kiện", icon: <CarryOutOutlined />, roles: ROLE_GROUPS.eventManagers },
   { path: "/app/shop-admin", label: "Quản lý shop", icon: <ShopOutlined />, roles: ROLE_GROUPS.shopManagers },
+  { path: "/app/payments", label: "Đối soát thanh toán", icon: <TransactionOutlined />, roles: ROLE_GROUPS.paymentManagers },
 ];
 
 // Mục menu ứng với URL hiện tại: /app/events/12 vẫn tô đậm "Sự kiện".

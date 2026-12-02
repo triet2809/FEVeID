@@ -19,4 +19,9 @@ public enum PaymentOutcome {
     public boolean confirmsRegistration() {
         return this == MATCHED || this == OVERPAID;
     }
+
+    // Có vào danh sách đối soát của HR không (Bài 18.4). OVERPAID đã xác nhận vé nhưng còn phần thừa phải hoàn
+    public boolean needsReview() {
+        return this != MATCHED;
+    }
 }

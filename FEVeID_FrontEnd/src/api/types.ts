@@ -1,4 +1,4 @@
-import type { components } from "./schema";
+import type { components, paths } from "./schema";
 
 // Đặt tên ngắn cho các kiểu sinh từ OpenAPI (schema.d.ts: KHÔNG sửa tay, chạy lại `npm run gen:api`).
 // Backend đổi DTO → sinh lại → chỗ nào dùng sai field sẽ báo đỏ khi build (giống đổi record bên Java).
@@ -89,3 +89,14 @@ export type UnreadCountResponse = Schemas["UnreadCountResponse"];
 
 // Danh sách ban (dùng khi đăng thông báo theo ban)
 export type DepartmentResponse = Schemas["DepartmentResponse"];
+
+// Đối soát thanh toán (Bài 18.4)
+export type PaymentTransactionResponse = Schemas["PaymentTransactionResponse"];
+export type PaymentTransactionPageResponse = Schemas["PaymentTransactionPageResponse"];
+export type PaymentRegistrationSummary = Schemas["PaymentRegistrationSummary"];
+export type PaymentOutcome = PaymentTransactionResponse["outcome"]; // MATCHED | OVERPAID | UNDERPAID | ...
+export type ResolvePaymentRequest = Schemas["ResolvePaymentRequest"];
+export type PaymentResolution = ResolvePaymentRequest["resolution"]; // CONFIRMED_REGISTRATION | REFUNDED | NO_ACTION
+// Tham số ?filter= là enum trên URL, không có schema riêng → lấy từ phần paths
+type PaymentTransactionsQuery = NonNullable<paths["/api/payments/transactions"]["get"]["parameters"]["query"]>;
+export type PaymentTransactionFilter = NonNullable<PaymentTransactionsQuery["filter"]>; // NEEDS_REVIEW | RESOLVED | ALL
