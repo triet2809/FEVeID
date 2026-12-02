@@ -389,6 +389,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payments/transactions/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ghi lại cách xử lý một giao dịch cần đối soát
+         * @description CONFIRMED_REGISTRATION cần paymentCode của một đăng ký đang chờ thanh toán (đăng ký đó chuyển sang CONFIRMED và nhận email xác nhận). 409 nếu giao dịch là MATCHED, đã xử lý, hoặc đăng ký không còn chờ thanh toán
+         */
+        post: operations["resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -1010,6 +1030,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payments/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Danh sách giao dịch tiền vào
+         * @description Mới nhận trước. filter: NEEDS_REVIEW (mặc định: chưa xử lý, không phải MATCHED), RESOLVED, ALL. page bắt đầu từ 0, size tối đa 100
+         */
+        get: operations["getTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications/sent": {
         parameters: {
             query?: never;
@@ -1581,6 +1621,55 @@ export interface components {
             phone: string;
             school: string;
         };
+        ResolvePaymentRequest: {
+            /** @enum {string} */
+            resolution: "CONFIRMED_REGISTRATION" | "REFUNDED" | "NO_ACTION";
+            paymentCode?: string;
+            note: string;
+        };
+        PaymentRegistrationSummary: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            eventId: number;
+            eventName: string;
+            member: boolean;
+            fullName: string;
+            email: string;
+            phone?: string;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "CONFIRMED" | "CHECKED_IN" | "CANCELLED" | "EXPIRED" | "NO_SHOW";
+            /** Format: int64 */
+            amount: number;
+            paymentCode: string;
+        };
+        PaymentTransactionResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            providerTxId: number;
+            /** Format: int64 */
+            amount: number;
+            content?: string;
+            gateway?: string;
+            referenceCode?: string;
+            /** Format: date-time */
+            transferredAt?: string;
+            /** Format: date-time */
+            receivedAt: string;
+            paymentCode?: string;
+            /** @enum {string} */
+            outcome: "MATCHED" | "OVERPAID" | "UNDERPAID" | "NOT_PENDING" | "NO_CODE" | "UNKNOWN_CODE";
+            registration?: components["schemas"]["PaymentRegistrationSummary"];
+            needsReview: boolean;
+            /** @enum {string} */
+            resolution?: "CONFIRMED_REGISTRATION" | "REFUNDED" | "NO_ACTION";
+            resolutionNote?: string;
+            resolvedRegistration?: components["schemas"]["PaymentRegistrationSummary"];
+            /** Format: date-time */
+            resolvedAt?: string;
+            resolvedByName?: string;
+        };
         CreateNotificationRequest: {
             /** @enum {string} */
             scope: "CLUB" | "DEPARTMENT" | "PERSONAL";
@@ -1853,6 +1942,17 @@ export interface components {
             studentCode?: string;
             /** Format: int64 */
             points: number;
+        };
+        PaymentTransactionPageResponse: {
+            content: components["schemas"]["PaymentTransactionResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalElements: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         NotificationPageResponse: {
             content: components["schemas"]["NotificationResponse"][];
@@ -2738,6 +2838,32 @@ export interface operations {
             };
         };
     };
+    resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolvePaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentTransactionResponse"];
+                };
+            };
+        };
+    };
     create: {
         parameters: {
             query?: never;
@@ -3523,6 +3649,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LeaderboardEntryResponse"][];
+                };
+            };
+        };
+    };
+    getTransactions: {
+        parameters: {
+            query?: {
+                filter?: "NEEDS_REVIEW" | "RESOLVED" | "ALL";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentTransactionPageResponse"];
                 };
             };
         };

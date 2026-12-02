@@ -22,6 +22,7 @@ import { MyPointsPage } from "./pages/MyPointsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { NotificationManagementPage } from "./pages/NotificationManagementPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
+import { PaymentReconciliationPage } from "./pages/PaymentReconciliationPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { ShopPage } from "./pages/ShopPage";
@@ -79,6 +80,11 @@ export default function App() {
           {/* Quản lý shop đổi quà: HR và Ban Chủ nhiệm */}
           <Route element={<RequireRole roles={ROLE_GROUPS.shopManagers} />}>
             <Route path="shop-admin" element={<RewardManagementPage />} />
+          </Route>
+
+          {/* Đối soát thanh toán chuyển khoản: HR và Ban Chủ nhiệm */}
+          <Route element={<RequireRole roles={ROLE_GROUPS.paymentManagers} />}>
+            <Route path="payments" element={<PaymentReconciliationPage />} />
           </Route>
         </Route>
 

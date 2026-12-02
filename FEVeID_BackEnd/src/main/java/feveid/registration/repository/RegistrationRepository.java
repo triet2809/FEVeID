@@ -67,13 +67,16 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
             WHERE r.status = feveid.registration.enums.RegistrationStatus.PENDING_PAYMENT
               AND r.paymentExpiresAt <= :now
             """)
+    // Chuyển mọi đăng ký PENDING_PAYMENT có payment_expires_at <= now sang EXPIRED bằng MỘT câu UPDATE, trả về số
+    // dòng đã đổi. Điều kiện status nằm NGAY TRONG WHERE: Postgres khóa từng dòng rồi kiểm tra lại WHERE trên bản
+    // mới nhất, nên dòng webhook vừa xác nhận (CONFIRMED) tự bị bỏ qua. "<=": đúng giờ hạn là đã hết hạn
     int expireOverdue(@Param("now") Instant now);
-    // có payment_expires_at <= now sang EXPIRED, bằng MỘT câu UPDATE (JPQL), trả về số dòng đã đổi.
-    // Mẫu gần nhất: markNoShow ở cuối file (@Modifying + @Query UPDATE, tham số @Param).
-    // - Điều kiện status = PENDING_PAYMENT nằm NGAY TRONG WHERE của câu UPDATE: Postgres khóa từng dòng rồi
-    //   kiểm tra lại WHERE trên bản mới nhất, nên dòng webhook vừa xác nhận (CONFIRMED) sẽ tự bị bỏ qua
-    // - "<=": đúng giờ hạn (vd 10:15:00) là đã hết hạn (test atDeadline_expires)
-    // - Không cần flushAutomatically như markNoShow: transaction của job không có thay đổi nào đang chờ ghi
+
+    // ---------- Email xác nhận thanh toán (Bài 18.4) ----------
+
+    // Đọc trên luồng gửi mail (ngoài transaction của request): lấy kèm sự kiện + lịch (giờ bắt đầu) + email member
+    @EntityGraph(attributePaths = {"event", "event.phases", "member", "member.account"})
+    Optional<Registration> findWithDetailsById(Long id);
 
     // ---------- Chốt sự kiện (Bài 13.2) ----------
 

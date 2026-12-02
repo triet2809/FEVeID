@@ -44,10 +44,10 @@ VietQR + webhook biến động số dư (SePay/Casso/PayOS – cần kiểm tra
 
 Chốt 01/12: SePay, giữ chỗ 15 phút, tiền đến sau khi hết hạn → đối soát thủ công (Bài 18).
 
-- [ ] Giá vé + đăng ký có phí → PENDING_PAYMENT + thông tin QR chuyển khoản (Bài 18.1, nhánh `feat/paid-registration`)
-- [ ] Webhook SePay: xác thực, chống trùng, khớp mã + số tiền → CONFIRMED (Bài 18.2)
-- [ ] Job hết hạn giữ chỗ → EXPIRED (Bài 18.3)
-- [ ] Danh sách đối soát cho HR + email xác nhận (Bài 18.4)
+- [x] Giá vé + đăng ký có phí → PENDING_PAYMENT + thông tin QR chuyển khoản (Bài 18.1, #89)
+- [x] Webhook SePay: xác thực, chống trùng, khớp mã + số tiền → CONFIRMED (Bài 18.2, #90)
+- [x] Job hết hạn giữ chỗ → EXPIRED (Bài 18.3, #91)
+- [ ] Danh sách đối soát cho HR + email xác nhận (Bài 18.4, nhánh `feat/payment-reconciliation`, chờ review)
 - [ ] Giao diện: ô giá vé, màn hình QR + đếm ngược (Bài 18.5)
 
 ## Giai đoạn 4+

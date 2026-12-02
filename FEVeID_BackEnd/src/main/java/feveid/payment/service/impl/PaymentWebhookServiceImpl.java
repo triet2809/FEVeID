@@ -4,6 +4,7 @@ import feveid.common.config.TimeConfig;
 import feveid.payment.PaymentCodes;
 import feveid.payment.dto.SepayWebhookRequest;
 import feveid.payment.enums.PaymentOutcome;
+import feveid.payment.events.RegistrationPaidEvent;
 import feveid.payment.repository.PaymentTransactionRepository;
 import feveid.payment.service.PaymentWebhookService;
 import feveid.registration.entity.Registration;
@@ -11,6 +12,7 @@ import feveid.registration.enums.RegistrationStatus;
 import feveid.registration.repository.RegistrationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,7 @@ public class PaymentWebhookServiceImpl implements PaymentWebhookService {
 
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final RegistrationRepository registrationRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
     // TODO (chủ dự án viết, Bài 18.2). Mỗi nhánh kết thúc bằng record(...) rồi return; KHÔNG ném exception
@@ -88,8 +91,8 @@ public class PaymentWebhookServiceImpl implements PaymentWebhookService {
         record(request, code.get(), registration,
                 request.transferAmount() > expected ? PaymentOutcome.OVERPAID :
                         PaymentOutcome.MATCHED);
-
-
+        // Email xác nhận (Bài 18.4): người nghe chạy sau commit, rollback thì không gửi
+        eventPublisher.publishEvent(new RegistrationPaidEvent(registration.getId(), request.transferAmount()));
     }
 
     // Ghi giao dịch kèm kết quả. Trùng id (2 lần gửi tới cùng lúc, đều qua bước 2) thì câu INSERT của lần sau
