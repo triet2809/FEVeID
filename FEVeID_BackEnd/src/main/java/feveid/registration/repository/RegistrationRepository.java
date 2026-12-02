@@ -3,13 +3,10 @@ package feveid.registration.repository;
 import feveid.registration.entity.Registration;
 import feveid.registration.enums.RegistrationStatus;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +21,7 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     // IgnoreCase: "An@Gmail.com" và "an@gmail.com" là cùng một email (khớp unique index lower(guest_email) ở V10)
     boolean existsByEventIdAndGuestEmailIgnoreCaseAndStatusIn(Long eventId, String guestEmail,
-                                                             Collection<RegistrationStatus> statuses);
+                                                              Collection<RegistrationStatus> statuses);
 
     // "Sự kiện của tôi": lấy kèm sự kiện + lịch (để tính trạng thái) trong 1 câu SELECT, tránh N+1
     @EntityGraph(attributePaths = {"event", "event.phases"})
@@ -39,7 +36,7 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     // Đăng ký còn hiệu lực của member ở sự kiện: tối đa 1 dòng nhờ unique index một phần ở V10
     Optional<Registration> findByEventIdAndMemberIdAndStatusIn(Long eventId, Long memberId,
-                                                                Collection<RegistrationStatus> statuses);
+                                                               Collection<RegistrationStatus> statuses);
 
     // Check-in tay: đăng ký phải thuộc đúng sự kiện trên URL, không thì coi như không có (404)
     Optional<Registration> findByIdAndEventId(Long id, Long eventId);
@@ -64,7 +61,13 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     // ---------- Hết hạn giữ chỗ (Bài 18.3) ----------
 
-    // TODO (chủ dự án viết, Bài 18.3): hàm int expireOverdue(Instant now) chuyển MỌI đăng ký PENDING_PAYMENT
+    @Modifying
+    @Query("""
+            UPDATE Registration r SET r.status = feveid.registration.enums.RegistrationStatus.EXPIRED
+            WHERE r.status = feveid.registration.enums.RegistrationStatus.PENDING_PAYMENT
+              AND r.paymentExpiresAt <= :now
+            """)
+    int expireOverdue(@Param("now") Instant now);
     // có payment_expires_at <= now sang EXPIRED, bằng MỘT câu UPDATE (JPQL), trả về số dòng đã đổi.
     // Mẫu gần nhất: markNoShow ở cuối file (@Modifying + @Query UPDATE, tham số @Param).
     // - Điều kiện status = PENDING_PAYMENT nằm NGAY TRONG WHERE của câu UPDATE: Postgres khóa từng dòng rồi
