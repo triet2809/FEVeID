@@ -62,6 +62,16 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
     @Query("SELECT r FROM Registration r WHERE r.id = :id AND r.member.id = :memberId")
     Optional<Registration> findByIdAndMemberIdForUpdate(@Param("id") Long id, @Param("memberId") Long memberId);
 
+    // ---------- Hết hạn giữ chỗ (Bài 18.3) ----------
+
+    // TODO (chủ dự án viết, Bài 18.3): hàm int expireOverdue(Instant now) chuyển MỌI đăng ký PENDING_PAYMENT
+    // có payment_expires_at <= now sang EXPIRED, bằng MỘT câu UPDATE (JPQL), trả về số dòng đã đổi.
+    // Mẫu gần nhất: markNoShow ở cuối file (@Modifying + @Query UPDATE, tham số @Param).
+    // - Điều kiện status = PENDING_PAYMENT nằm NGAY TRONG WHERE của câu UPDATE: Postgres khóa từng dòng rồi
+    //   kiểm tra lại WHERE trên bản mới nhất, nên dòng webhook vừa xác nhận (CONFIRMED) sẽ tự bị bỏ qua
+    // - "<=": đúng giờ hạn (vd 10:15:00) là đã hết hạn (test atDeadline_expires)
+    // - Không cần flushAutomatically như markNoShow: transaction của job không có thay đổi nào đang chờ ghi
+
     // ---------- Chốt sự kiện (Bài 13.2) ----------
 
     // Member (không phải khách) có trạng thái này ở sự kiện, kèm hồ sơ member
