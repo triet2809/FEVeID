@@ -1,8 +1,7 @@
-import { Button, DatePicker, Form, Input, InputNumber, Select, Space } from "antd";
+import { Button, DatePicker, Form, Input, InputNumber, Space } from "antd";
 import type { Dayjs } from "dayjs";
 import type { ProposalRequest, ProposalResponse } from "../api/types";
 import { toIso, toPickerValue } from "../lib/time";
-import { useDepartments } from "../notifications/notificationQueries";
 
 // Giá trị bên trong form: 2 mốc thời gian gộp thành 1 ô chọn khoảng (giống ô đăng ký ở EventInfoForm)
 type FormValues = {
@@ -13,7 +12,6 @@ type FormValues = {
   expectedLocation?: string;
   expectedParticipants?: number | null;
   estimatedBudget?: number | null;
-  departmentId?: number | null;
   planDocumentUrl?: string;
 };
 
@@ -31,7 +29,6 @@ function toFormValues(proposal: ProposalResponse | undefined): FormValues {
     expectedLocation: proposal.expectedLocation,
     expectedParticipants: proposal.expectedParticipants,
     estimatedBudget: proposal.estimatedBudget,
-    departmentId: proposal.departmentId,
     planDocumentUrl: proposal.planDocumentUrl,
   };
 }
@@ -47,7 +44,6 @@ function toRequest(values: FormValues): ProposalRequest {
     expectedLocation: values.expectedLocation ?? "",
     expectedParticipants: values.expectedParticipants ?? undefined,
     estimatedBudget: values.estimatedBudget ?? undefined,
-    departmentId: values.departmentId ?? undefined,
     planDocumentUrl: values.planDocumentUrl ?? "",
   };
 }
@@ -62,7 +58,6 @@ type ProposalFormProps = {
 // Lưu nháp chỉ cần tên. Các mục đánh dấu * chỉ bắt buộc khi gửi: backend kiểm tra và báo một lần các mục còn thiếu
 export function ProposalForm({ proposal, saving, onSave }: ProposalFormProps) {
   const [form] = Form.useForm<FormValues>();
-  const departments = useDepartments(true);
 
   return (
     <Form<FormValues>
@@ -132,15 +127,6 @@ export function ProposalForm({ proposal, saving, onSave }: ProposalFormProps) {
             parser={(text) => (text ?? "").replace(/\D/g, "") as unknown as number}
             suffix="đ"
             style={{ width: 200 }}
-          />
-        </Form.Item>
-
-        <Form.Item label="Ban phụ trách" name="departmentId">
-          <Select
-            allowClear
-            loading={departments.isPending}
-            style={{ width: 220 }}
-            options={departments.data?.map((d) => ({ value: d.id, label: d.name }))}
           />
         </Form.Item>
       </Space>
