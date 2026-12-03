@@ -6,6 +6,8 @@ import { AppLayout } from "./layouts/AppLayout";
 import { CheckInPage } from "./pages/CheckInPage";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { DashboardPage } from "./pages/DashboardPage";
+import { DepartmentDetailPage } from "./pages/departments/DepartmentDetailPage";
+import { DepartmentListPage } from "./pages/departments/DepartmentListPage";
 import { CheckInScreenPage } from "./pages/events/CheckInScreenPage";
 import { EventCreatePage } from "./pages/events/EventCreatePage";
 import { EventDetailPage } from "./pages/events/EventDetailPage";
@@ -89,6 +91,12 @@ export default function App() {
             <Route path="events" element={<EventListPage />} />
             <Route path="events/new" element={<EventCreatePage />} />
             <Route path="events/:id" element={<EventDetailPage />} />
+          </Route>
+
+          {/* Các ban: HR và Ban Chủ nhiệm cùng xem; BCN sửa ban, HR gán người (trang tự ẩn nút theo role) */}
+          <Route element={<RequireRole roles={ROLE_GROUPS.departmentViewers} />}>
+            <Route path="departments" element={<DepartmentListPage />} />
+            <Route path="departments/:id" element={<DepartmentDetailPage />} />
           </Route>
 
           {/* Quản lý shop đổi quà: HR và Ban Chủ nhiệm */}

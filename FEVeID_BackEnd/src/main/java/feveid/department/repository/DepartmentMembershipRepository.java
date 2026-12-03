@@ -18,6 +18,10 @@ public interface DepartmentMembershipRepository extends JpaRepository<Department
     //Lấy luôn member + account trong 1 query (chống N+1)
     @EntityGraph(attributePaths = {"member", "member.account"})
     List<DepartmentMembership> findByDepartmentIdAndEndDateIsNull(Long departmentId);
+    // Trang "Các ban": trưởng ban hiện tại của mọi ban, kèm tên trong cùng câu SELECT
+    @EntityGraph(attributePaths = "member")
+    List<DepartmentMembership> findByPositionAndEndDateIsNull(DepartmentPosition position);
+
     // Ban hiện tại của người đang đăng nhập (authentication.name = email)
     Optional<DepartmentMembership> findByMemberAccountEmailAndEndDateIsNull(String email);
 

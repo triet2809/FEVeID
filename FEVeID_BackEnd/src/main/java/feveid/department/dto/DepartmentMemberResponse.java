@@ -2,15 +2,16 @@ package feveid.department.dto;
 
 import feveid.department.entity.DepartmentMembership;
 import feveid.department.enums.DepartmentPosition;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
 
 public record DepartmentMemberResponse(
-        Long memberId,
-        String fullName,
-        String email,
-        DepartmentPosition position,
-        LocalDate startDate
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) Long memberId,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String fullName,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String email,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) DepartmentPosition position,
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) LocalDate startDate
 ) {
     public static DepartmentMemberResponse from(DepartmentMembership m) {
         return new DepartmentMemberResponse(

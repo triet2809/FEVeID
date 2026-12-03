@@ -1599,6 +1599,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/departments/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tổng quan các ban
+         * @description Theo tên; kèm số thành viên hiện tại và trưởng ban
+         */
+        get: operations["getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/me": {
         parameters: {
             query?: never;
@@ -1857,14 +1877,14 @@ export interface components {
         };
         MembershipResponse: {
             /** Format: int64 */
-            memberId?: number;
+            memberId: number;
             /** Format: int64 */
-            departmentId?: number;
-            departmentName?: string;
+            departmentId: number;
+            departmentName: string;
             /** @enum {string} */
-            position?: "LEADER" | "VICE_LEADER" | "MEMBER";
+            position: "LEADER" | "VICE_LEADER" | "MEMBER";
             /** Format: date */
-            startDate?: string;
+            startDate: string;
         };
         EventRequest: {
             name: string;
@@ -1964,8 +1984,8 @@ export interface components {
         };
         DepartmentResponse: {
             /** Format: int64 */
-            id?: number;
-            name?: string;
+            id: number;
+            name: string;
             description?: string;
         };
         ChangePasswordRequest: {
@@ -2609,13 +2629,22 @@ export interface components {
         };
         DepartmentMemberResponse: {
             /** Format: int64 */
-            memberId?: number;
-            fullName?: string;
-            email?: string;
+            memberId: number;
+            fullName: string;
+            email: string;
             /** @enum {string} */
-            position?: "LEADER" | "VICE_LEADER" | "MEMBER";
+            position: "LEADER" | "VICE_LEADER" | "MEMBER";
             /** Format: date */
-            startDate?: string;
+            startDate: string;
+        };
+        DepartmentOverviewResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            description?: string;
+            /** Format: int64 */
+            memberCount: number;
+            leaderName?: string;
         };
         DashboardCurrentDepartment: {
             /** Format: int64 */
@@ -4965,6 +4994,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DepartmentMemberResponse"][];
+                };
+            };
+        };
+    };
+    getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DepartmentOverviewResponse"][];
                 };
             };
         };
