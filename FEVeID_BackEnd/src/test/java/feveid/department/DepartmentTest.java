@@ -2,11 +2,16 @@ package feveid.department;
 
 import feveid.account.enums.AccountRole;
 import feveid.department.entity.Department;
+import feveid.department.entity.DepartmentMembership;
+import feveid.department.enums.DepartmentPosition;
+import feveid.member.entity.Member;
 import feveid.support.ApiTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
+
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -179,7 +184,60 @@ class DepartmentTest extends ApiTestSupport {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void update_blankDescription_savedAsNull() throws Exception {
+        update(media.getId(), """
+                {"name": "Ban Truyền Thông", "description": "   "}
+                """, presidentToken)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").doesNotExist());
+    }
+
+    // ---------- Tổng quan (trang "Các ban" của HR/BCN) ----------
+
+    @Test
+    void overview_countsCurrentMembers_andShowsLeader() throws Exception {
+        Department events = createDepartment("Ban Sự Kiện");
+        join(createMember("leader@feveid.test", AccountRole.MEMBER, "Tran Truong Ban"), media,
+                DepartmentPosition.LEADER, null);
+        join(createMember("vice@feveid.test", AccountRole.MEMBER, "Vo Pho Ban"), media,
+                DepartmentPosition.VICE_LEADER, null);
+        // Đã rời ban: không đếm, không phải trưởng ban hiện tại
+        join(createMember("old@feveid.test", AccountRole.MEMBER, "Cu Truong Ban"), events,
+                DepartmentPosition.LEADER, LocalDate.of(2026, 11, 30));
+
+        mockMvc.perform(get("/api/departments/overview").header("Authorization", "Bearer " + presidentToken))
+                .andExpect(status().isOk())
+                // Theo tên: "Ban Sự Kiện" trước "Ban Truyền Thông"
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Ban Sự Kiện"))
+                .andExpect(jsonPath("$[0].memberCount").value(0))
+                .andExpect(jsonPath("$[0].leaderName").doesNotExist())
+                .andExpect(jsonPath("$[1].name").value("Ban Truyền Thông"))
+                .andExpect(jsonPath("$[1].memberCount").value(2))
+                .andExpect(jsonPath("$[1].leaderName").value("Tran Truong Ban"));
+    }
+
+    @Test
+    void overview_onlyHrAndPresident() throws Exception {
+        createMember("member@feveid.test", AccountRole.MEMBER, "Thanh Vien");
+        mockMvc.perform(get("/api/departments/overview").header("Authorization", "Bearer " + hrToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/departments/overview")
+                        .header("Authorization", "Bearer " + tokenOf("member@feveid.test")))
+                .andExpect(status().isForbidden());
+        // GET /api/departments/* mở cho khách ở SecurityConfig, nhưng @PreAuthorize vẫn chặn
+        mockMvc.perform(get("/api/departments/overview"))
+                .andExpect(status().is4xxClientError());
+    }
+
     // ---------- Helper ----------
+
+    private void join(Member member, Department department, DepartmentPosition position, LocalDate endDate) {
+        membershipRepository.save(DepartmentMembership.builder()
+                .member(member).department(department).position(position)
+                .startDate(LocalDate.of(2026, 9, 1)).endDate(endDate).build());
+    }
 
     private ResultActions create(String json, String token) throws Exception {
         return mockMvc.perform(post("/api/departments")

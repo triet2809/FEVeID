@@ -1,5 +1,6 @@
 package feveid.department.controller;
 
+import feveid.department.dto.DepartmentOverviewResponse;
 import feveid.department.dto.DepartmentRequest;
 import feveid.department.dto.DepartmentResponse;
 import feveid.department.service.DepartmentService;
@@ -26,6 +27,15 @@ public class DepartmentController {
     @Operation(summary = "Danh sách ban", description = "Công khai, không cần đăng nhập")
     public ResponseEntity<List<DepartmentResponse>> getDepartments() {
         return ResponseEntity.ok(departmentService.getDepartments());
+    }
+
+    // Đường dẫn cố định "/overview" được Spring ưu tiên hơn "/{id}". SecurityConfig mở GET /api/departments/*
+    // cho khách, nhưng @PreAuthorize vẫn chặn ở tầng method
+    @GetMapping("/overview")
+    @PreAuthorize("hasAnyRole('HR', 'PRESIDENT')")
+    @Operation(summary = "Tổng quan các ban", description = "Theo tên; kèm số thành viên hiện tại và trưởng ban")
+    public ResponseEntity<List<DepartmentOverviewResponse>> getOverview() {
+        return ResponseEntity.ok(departmentService.getOverview());
     }
 
     @GetMapping("/{id}")
