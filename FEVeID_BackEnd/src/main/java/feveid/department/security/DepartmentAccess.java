@@ -12,6 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class DepartmentAccess {
     private final DepartmentMembershipRepository membershipRepository;
 
+    // Đang là Trưởng/Phó của một ban nào đó
+    @Transactional(readOnly = true)
+    public boolean isManager(String email) {
+        return membershipRepository.findByMemberAccountEmailAndEndDateIsNull(email)
+                .map(m -> m.getPosition().isManager())
+                .orElse(false);
+    }
+
     @Transactional(readOnly = true)
     public boolean isManagerOf(Long departmentId, String email) {
         return membershipRepository.findByMemberAccountEmailAndEndDateIsNull(email)

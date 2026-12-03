@@ -1,6 +1,7 @@
 package feveid.shop.service.impl;
 
 import feveid.common.config.TimeConfig;
+import feveid.common.csv.Csv;
 import feveid.common.exception.ConflictException;
 import feveid.common.exception.NotFoundException;
 import feveid.member.entity.Member;
@@ -18,7 +19,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -83,33 +83,20 @@ public class RedemptionManagementServiceImpl implements RedemptionManagementServ
         List<Redemption> redemptions = redemptionRepository
                 .findByRewardTermIdAndStatusInOrderByRewardIdAscMemberFullNameAscIdAsc(termId, RedemptionStatus.ACTIVE);
 
-        // ﻿ (BOM): không có thì Excel trên Windows đoán sai bảng mã, "Áo" thành "Ão"
-        StringBuilder csv = new StringBuilder("﻿").append(CSV_HEADER).append("\r\n");
+        StringBuilder csv = Csv.start(CSV_HEADER);
         for (Redemption r : redemptions) {
             Member member = r.getMember();
-            csv.append(String.join(",",
-                    cell(r.getReward().getName()),
-                    cell(member.getFullName()),
-                    cell(member.getStudentCode()),
-                    cell(member.getAccount().getEmail()),
-                    cell(String.valueOf(r.getPointsSpent())),
-                    cell(statusLabel(r.getStatus())),
-                    cell(CSV_TIME.format(r.getCreatedAt()))
-            )).append("\r\n");  // CRLF: chuẩn CSV (RFC 4180), Excel đọc chắc chắn đúng
+            Csv.appendRow(csv,
+                    r.getReward().getName(),
+                    member.getFullName(),
+                    member.getStudentCode(),
+                    member.getAccount().getEmail(),
+                    String.valueOf(r.getPointsSpent()),
+                    statusLabel(r.getStatus()),
+                    CSV_TIME.format(r.getCreatedAt()));
         }
         String fileName = "doi-qua-" + term.getName().toLowerCase().replaceAll("[^a-z0-9]+", "-") + ".csv";
-        return new CsvExport(fileName, csv.toString().getBytes(StandardCharsets.UTF_8));
-    }
-
-    // Một ô CSV. Luôn bọc trong "..." và nhân đôi dấu " bên trong (RFC 4180) để dấu phẩy/xuống dòng trong
-    // tên không làm lệch cột. Ô bắt đầu bằng = + - @ (tab, CR) bị Excel hiểu là CÔNG THỨC: member đặt tên
-    // "=HYPERLINK(...)" là chạy được khi HR mở file (CSV injection) -> thêm ' phía trước để Excel coi là chữ
-    private static String cell(String value) {
-        if (value == null) {
-            return "\"\"";
-        }
-        String safe = !value.isEmpty() && "=+-@\t\r".indexOf(value.charAt(0)) >= 0 ? "'" + value : value;
-        return "\"" + safe.replace("\"", "\"\"") + "\"";
+        return new CsvExport(fileName, Csv.toBytes(csv));
     }
 
     private static String statusLabel(RedemptionStatus status) {

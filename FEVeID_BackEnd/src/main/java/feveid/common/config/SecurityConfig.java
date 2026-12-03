@@ -72,6 +72,9 @@ public class SecurityConfig {
                         // Màn hình QR của khách hỏi đã nhận tiền chưa (Bài 18.5)
                         .requestMatchers(HttpMethod.GET, "/api/public/events/*/registrations/payment-status/*")
                         .permitAll()
+                        // Tuyển CTV (Bài 20): khách xem đợt đang mở + nộp đơn không cần tài khoản
+                        .requestMatchers(HttpMethod.GET, "/api/public/recruitment").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/public/recruitment/applications").permitAll()
                         // SePay báo có tiền vào (Bài 18.2): không có tài khoản -> controller tự kiểm tra khóa
                         // ở header Authorization: Apikey ... (có header Authorization nên CSRF cũng bỏ qua)
                         .requestMatchers(HttpMethod.POST, "/api/payments/sepay/webhook").permitAll()

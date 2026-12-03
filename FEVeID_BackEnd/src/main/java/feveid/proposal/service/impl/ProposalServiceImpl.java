@@ -4,8 +4,6 @@ import feveid.account.enums.AccountRole;
 import feveid.common.exception.BadRequestException;
 import feveid.common.exception.ConflictException;
 import feveid.common.exception.NotFoundException;
-import feveid.department.entity.Department;
-import feveid.department.repository.DepartmentRepository;
 import feveid.event.entity.Event;
 import feveid.event.entity.EventPhase;
 import feveid.event.entity.EventStaff;
@@ -44,7 +42,6 @@ import java.util.List;
 public class ProposalServiceImpl implements ProposalService {
     public static final String MEMBER_NOT_FOUND = "Không tìm thấy hồ sơ thành viên";
     public static final String PROPOSAL_NOT_FOUND = "Không tìm thấy đề xuất";
-    public static final String DEPARTMENT_NOT_FOUND = "Ban phụ trách không tồn tại";
     public static final String NOT_EDITABLE = "Đề xuất đang chờ duyệt hoặc đã có kết quả, không thể sửa";
     public static final String NOT_SUBMITTABLE = "Đề xuất đã được gửi hoặc đã có kết quả";
     public static final String NOT_DELETABLE = "Chỉ xóa được bản nháp chưa gửi";
@@ -61,7 +58,6 @@ public class ProposalServiceImpl implements ProposalService {
     private final EventProposalRepository proposalRepository;
     private final ProposalReviewRepository reviewRepository;
     private final MemberRepository memberRepository;
-    private final DepartmentRepository departmentRepository;
     private final EventRepository eventRepository;
     private final EventStaffRepository eventStaffRepository;
     private final ApplicationEventPublisher eventPublisher;
@@ -265,17 +261,7 @@ public class ProposalServiceImpl implements ProposalService {
         proposal.setExpectedLocation(request.expectedLocation());
         proposal.setExpectedParticipants(request.expectedParticipants());
         proposal.setEstimatedBudget(request.estimatedBudget());
-        proposal.setDepartment(findDepartment(request.departmentId()));
         proposal.setPlanDocumentUrl(request.planDocumentUrl());
-    }
-
-    // id nằm trong body nên sai id là dữ liệu gửi lên sai -> 400 (giống người phụ trách ở EventServiceImpl)
-    private Department findDepartment(Long departmentId) {
-        if (departmentId == null) {
-            return null;
-        }
-        return departmentRepository.findById(departmentId)
-                .orElseThrow(() -> new BadRequestException(DEPARTMENT_NOT_FOUND));
     }
 
     // Khóa đề xuất của chính mình. Của người khác -> 404 như không tồn tại

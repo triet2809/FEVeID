@@ -11,7 +11,6 @@ export function ProposalDetails({ proposal }: { proposal: ProposalResponse }) {
       <Descriptions.Item label="Người đề xuất">
         {proposal.proposerName} <Typography.Text type="secondary">({proposal.proposerEmail})</Typography.Text>
       </Descriptions.Item>
-      <Descriptions.Item label="Ban phụ trách">{proposal.departmentName ?? "—"}</Descriptions.Item>
       <Descriptions.Item label="Mục tiêu">
         <MultilineText text={proposal.objective} />
       </Descriptions.Item>

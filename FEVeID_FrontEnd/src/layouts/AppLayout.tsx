@@ -13,6 +13,7 @@ import {
   NotificationOutlined,
   ScheduleOutlined,
   ShopOutlined,
+  SolutionOutlined,
   StarOutlined,
   TeamOutlined,
   TransactionOutlined,
@@ -35,6 +36,7 @@ type MenuEntry = {
   icon: ReactNode;
   roles: AccountRole[]; // role nào thấy mục này
   posterOnly?: boolean; // chỉ người được đăng thông báo (BCN, Trưởng/Phó ban): chức vụ ban không phải role nên lọc riêng
+  managersToo?: boolean; // Trưởng/Phó ban cũng thấy dù role không nằm trong roles (vd xem đơn ứng tuyển vào ban mình)
 };
 
 // Danh sách mục menu của khu nội bộ. Thêm trang mới: thêm 1 dòng ở đây + 1 <Route> trong App.tsx
@@ -59,6 +61,7 @@ const MENU: MenuEntry[] = [
   { path: "/app/shop-admin", label: "Quản lý shop", icon: <ShopOutlined />, roles: ROLE_GROUPS.shopManagers },
   { path: "/app/payments", label: "Đối soát thanh toán", icon: <TransactionOutlined />, roles: ROLE_GROUPS.paymentManagers },
   { path: "/app/proposals/review", label: "Duyệt đề xuất", icon: <AuditOutlined />, roles: ROLE_GROUPS.proposalReviewers },
+  { path: "/app/recruitment", label: "Tuyển CTV", icon: <SolutionOutlined />, roles: ROLE_GROUPS.recruitmentManagers, managersToo: true },
 ];
 
 // Mục menu ứng với URL hiện tại: /app/events/12 vẫn tô đậm "Sự kiện".
@@ -77,7 +80,11 @@ export function AppLayout() {
   const location = useLocation();
 
   // Lọc menu theo role rồi đổi sang dạng antd Menu cần ({ key, icon, label })
-  const items = MENU.filter((entry) => entry.roles.includes(me.role) && (!entry.posterOnly || poster.canPost)).map((entry) => ({
+  const isManager = poster.managedDepartment !== undefined;
+  const items = MENU.filter(
+    (entry) =>
+      (entry.roles.includes(me.role) || (entry.managersToo && isManager)) && (!entry.posterOnly || poster.canPost),
+  ).map((entry) => ({
     key: entry.path,
     icon: entry.icon,
     label: entry.label,

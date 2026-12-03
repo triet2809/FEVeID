@@ -28,6 +28,7 @@ export function PublicLayout() {
             </Typography.Title>
           </Link>
           <Link to="/events">Sự kiện</Link>
+          <Link to="/recruitment">Tuyển CTV</Link>
         </Flex>
 
         {me.isSuccess ? (

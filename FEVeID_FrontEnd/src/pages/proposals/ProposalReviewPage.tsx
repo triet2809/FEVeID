@@ -24,12 +24,6 @@ export function ProposalReviewPage() {
     },
     { title: "Người đề xuất", dataIndex: "proposerName", width: 180 },
     {
-      title: "Ban",
-      dataIndex: "departmentName",
-      width: 150,
-      render: (name?: string) => name ?? "—",
-    },
-    {
       title: "Trạng thái",
       dataIndex: "status",
       width: 200,

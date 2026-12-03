@@ -4,7 +4,6 @@ import com.jayway.jsonpath.JsonPath;
 import feveid.account.enums.AccountRole;
 import feveid.common.config.TimeConfig;
 import feveid.common.exception.ConflictException;
-import feveid.department.entity.Department;
 import feveid.event.entity.EventStaff;
 import feveid.event.enums.StaffRole;
 import feveid.event.repository.EventStaffRepository;
@@ -62,7 +61,6 @@ class ProposalTest extends ApiTestSupport {
     private String hrToken;
     private String bcnToken;
     private String bcn2Token;
-    private Department planning;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -78,7 +76,6 @@ class ProposalTest extends ApiTestSupport {
         hrToken = tokenOf("hr@feveid.test");
         bcnToken = tokenOf("bcn@feveid.test");
         bcn2Token = tokenOf("bcn2@feveid.test");
-        planning = createDepartment("Ban Kế hoạch");
     }
 
     // ---------- Tạo / sửa / xóa bản nháp ----------
@@ -103,7 +100,6 @@ class ProposalTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.expectedLocation").value("Hội trường A"))
                 .andExpect(jsonPath("$.expectedParticipants").value(200))
                 .andExpect(jsonPath("$.estimatedBudget").value(5_000_000))
-                .andExpect(jsonPath("$.departmentName").value("Ban Kế hoạch"))
                 .andExpect(jsonPath("$.planDocumentUrl").value("https://docs.google.com/document/d/abc"))
                 .andExpect(jsonPath("$.expectedStartAt").value("2027-01-10T01:00:00Z"));
     }
@@ -117,9 +113,6 @@ class ProposalTest extends ApiTestSupport {
                 {"title": "A", "expectedStartAt": "2027-01-10T08:00:00+07:00",
                  "expectedEndAt": "2027-01-10T07:00:00+07:00"}
                 """, anToken).andExpect(status().isBadRequest());
-        asUser(post(BASE), "{\"title\": \"A\", \"departmentId\": 999999}", anToken)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(DEPARTMENT_NOT_FOUND));
     }
 
     @Test
@@ -472,8 +465,8 @@ class ProposalTest extends ApiTestSupport {
                 {"title": "%s", "objective": "Gắn kết thành viên", "planDescription": "Kế hoạch chi tiết...",
                  "expectedStartAt": "2027-01-10T08:00:00+07:00", "expectedEndAt": "2027-01-10T17:00:00+07:00",
                  "expectedLocation": "Hội trường A", "expectedParticipants": 200, "estimatedBudget": 5000000,
-                 "departmentId": %d, "planDocumentUrl": "https://docs.google.com/document/d/abc"}
-                """.formatted(title, planning.getId());
+                 "planDocumentUrl": "https://docs.google.com/document/d/abc"}
+                """.formatted(title);
     }
 
     // Tham số là tên (chỉ có tên) hoặc cả JSON

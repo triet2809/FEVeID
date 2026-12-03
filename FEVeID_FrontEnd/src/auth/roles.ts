@@ -10,7 +10,13 @@ export const ROLE_LABELS: Record<AccountRole, string> = {
 // Nhóm role dùng chung cho CẢ menu lẫn route: sửa một chỗ → menu và chặn URL đổi theo.
 // Phải khớp với @PreAuthorize ở backend (backend mới là nơi chặn thật, frontend chỉ để ẩn/hiện cho gọn).
 export const ROLE_GROUPS: Record<
-  "all" | "memberManagers" | "eventManagers" | "shopManagers" | "paymentManagers" | "proposalReviewers",
+  | "all"
+  | "memberManagers"
+  | "eventManagers"
+  | "shopManagers"
+  | "paymentManagers"
+  | "proposalReviewers"
+  | "recruitmentManagers",
   AccountRole[]
 > = {
   all: ["MEMBER", "HR", "PRESIDENT"],
@@ -19,4 +25,6 @@ export const ROLE_GROUPS: Record<
   shopManagers: ["HR", "PRESIDENT"], // RewardController, RedemptionManagementController: hasAnyRole('HR', 'PRESIDENT')
   paymentManagers: ["HR", "PRESIDENT"], // PaymentReconciliationController: hasAnyRole('HR', 'PRESIDENT')
   proposalReviewers: ["PRESIDENT"], // ProposalController (duyệt): hasRole('PRESIDENT'); HR không xem đề xuất (chốt 03/12)
+  // Recruitment*Controller: hasAnyRole('HR', 'PRESIDENT'); Trưởng/Phó ban chỉ xem (RequireRecruitmentAccess)
+  recruitmentManagers: ["HR", "PRESIDENT"],
 };

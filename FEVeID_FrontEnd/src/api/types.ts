@@ -114,3 +114,14 @@ export type ProposalStatus = ProposalResponse["status"]; // DRAFT | SUBMITTED | 
 export type ProposalDecision = ProposalDecisionRequest["decision"]; // APPROVED | REJECTED | REVISION_REQUIRED
 type ProposalsQuery = NonNullable<paths["/api/proposals"]["get"]["parameters"]["query"]>;
 export type ProposalFilter = NonNullable<ProposalsQuery["filter"]>; // PENDING | REVISION_REQUIRED | DECIDED | ALL
+
+// Tuyển CTV (Bài 20)
+export type RoundRequest = Schemas["RoundRequest"];
+export type RoundResponse = Schemas["RoundResponse"];
+export type PublicRoundResponse = Schemas["PublicRoundResponse"];
+export type ApplicationRequest = Schemas["ApplicationRequest"];
+export type ApplicationSubmittedResponse = Schemas["ApplicationSubmittedResponse"];
+export type ApplicationSummaryResponse = Schemas["ApplicationSummaryResponse"];
+export type ApplicationResponse = Schemas["ApplicationResponse"];
+export type ApplicationStatusRequest = Schemas["ApplicationStatusRequest"];
+export type ApplicationStatus = ApplicationResponse["status"]; // APPLIED | SCREENING | INTERVIEW | PASSED | REJECTED
