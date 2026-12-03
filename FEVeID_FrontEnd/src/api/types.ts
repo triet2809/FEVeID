@@ -92,6 +92,12 @@ export type UnreadCountResponse = Schemas["UnreadCountResponse"];
 
 // Danh sách ban (dùng khi đăng thông báo theo ban)
 export type DepartmentResponse = Schemas["DepartmentResponse"];
+// Trang "Các ban" (HR/BCN): BCN tạo/sửa ban, HR gán/chuyển/rút thành viên
+export type DepartmentRequest = Schemas["DepartmentRequest"];
+export type DepartmentOverviewResponse = Schemas["DepartmentOverviewResponse"];
+export type DepartmentMemberResponse = Schemas["DepartmentMemberResponse"];
+export type AssignDepartmentRequest = Schemas["AssignDepartmentRequest"];
+export type MembershipResponse = Schemas["MembershipResponse"];
 
 // Đối soát thanh toán (Bài 18.4)
 export type PaymentTransactionResponse = Schemas["PaymentTransactionResponse"];

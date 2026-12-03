@@ -1,4 +1,5 @@
 import {
+  ApartmentOutlined,
   AuditOutlined,
   BellOutlined,
   BulbOutlined,
@@ -54,6 +55,7 @@ const MENU: MenuEntry[] = [
   // Ra khu công khai (PublicLayout, có nút "Khu thành viên" để quay lại)
   { path: "/events", label: "Sự kiện CLB", icon: <GlobalOutlined />, roles: ROLE_GROUPS.all },
   { path: "/app/members", label: "Thành viên", icon: <TeamOutlined />, roles: ROLE_GROUPS.memberManagers },
+  { path: "/app/departments", label: "Các ban", icon: <ApartmentOutlined />, roles: ROLE_GROUPS.departmentViewers },
   { path: "/app/terms", label: "Kỳ học", icon: <CalendarOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/member-points", label: "Điểm thành viên", icon: <TrophyOutlined />, roles: ROLE_GROUPS.memberManagers },
   { path: "/app/leaderboard", label: "Bảng xếp hạng", icon: <CrownOutlined />, roles: ROLE_GROUPS.memberManagers },

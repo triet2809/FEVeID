@@ -16,7 +16,10 @@ export const ROLE_GROUPS: Record<
   | "shopManagers"
   | "paymentManagers"
   | "proposalReviewers"
-  | "recruitmentManagers",
+  | "recruitmentManagers"
+  | "departmentViewers"
+  | "departmentEditors"
+  | "membershipEditors",
   AccountRole[]
 > = {
   all: ["MEMBER", "HR", "PRESIDENT"],
@@ -27,4 +30,7 @@ export const ROLE_GROUPS: Record<
   proposalReviewers: ["PRESIDENT"], // ProposalController (duyệt): hasRole('PRESIDENT'); HR không xem đề xuất (chốt 03/12)
   // Recruitment*Controller: hasAnyRole('HR', 'PRESIDENT'); Trưởng/Phó ban chỉ xem (RequireRecruitmentAccess)
   recruitmentManagers: ["HR", "PRESIDENT"],
+  departmentViewers: ["HR", "PRESIDENT"], // GET /api/departments/overview, /{id}/members: hasAnyRole('HR', 'PRESIDENT')
+  departmentEditors: ["PRESIDENT"], // DepartmentController tạo/sửa: hasRole('PRESIDENT')
+  membershipEditors: ["HR"], // DepartmentMembershipController gán/rút: hasRole('HR')
 };
