@@ -1,24 +1,30 @@
-import { Button, Space, Typography } from "antd";
-import { Link } from "react-router";
+import { LandingFrame } from "../landing/LandingFrame";
+import { LandingHeader } from "../landing/LandingHeader";
+import { HeroSection } from "../landing/HeroSection";
+import { AboutSection } from "../landing/AboutSection";
+import { JourneySection } from "../landing/JourneySection";
+import { DepartmentsSection } from "../landing/DepartmentsSection";
+import { AchievementsSection } from "../landing/AchievementsSection";
+import { EventsSection } from "../landing/EventsSection";
+import { TestimonialsSection } from "../landing/TestimonialsSection";
+import { RecruitmentCta } from "../landing/RecruitmentCta";
+import { LandingFooter } from "../landing/LandingFooter";
 
-// Tạm thời: trang chủ công khai. Landing page thật (ảnh lớn, hiệu ứng cuộn) làm ở Bài 14.5.
 export function HomePage() {
   return (
-    <div className="page">
-      <Typography.Title>FEVeID</Typography.Title>
-      <Typography.Paragraph>Câu lạc bộ tổ chức sự kiện.</Typography.Paragraph>
-      {/* Đã đăng nhập thì /login tự chuyển vào /app, nên một nút là đủ */}
-      <Space>
-        <Link to="/events">
-          <Button type="primary">Xem sự kiện</Button>
-        </Link>
-        <Link to="/recruitment">
-          <Button>Ứng tuyển CTV</Button>
-        </Link>
-        <Link to="/app">
-          <Button>Vào khu thành viên</Button>
-        </Link>
-      </Space>
-    </div>
+    <LandingFrame>
+      <LandingHeader />
+      <main id="noi-dung" tabIndex={-1}>
+        <HeroSection />
+        <AboutSection />
+        <JourneySection />
+        <DepartmentsSection />
+        <AchievementsSection />
+        <EventsSection />
+        <TestimonialsSection />
+        <RecruitmentCta />
+      </main>
+      <LandingFooter />
+    </LandingFrame>
   );
 }

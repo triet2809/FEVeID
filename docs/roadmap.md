@@ -30,6 +30,9 @@ CRUD sự kiện, trang sự kiện công khai, đăng ký (nội bộ + khách)
 ## Sau MVP – Landing page khu công khai
 Giới thiệu CLB, các ban, sự kiện nổi bật, tuyển CTV, gian hàng quà; nhiều hình ảnh + hiệu ứng khi cuộn (Motion). Khu nội bộ giữ Ant Design gọn.
 
+- [x] Khung landing React + Motion theo bố cục Spectrum; header/footer chung cho các trang công khai, CSS Modules riêng (03/12, nhánh `feat/landing-page`).
+- [ ] Chủ dự án bổ sung số liệu, thành tích, cảm nhận, liên hệ và ảnh CLB có quyền sử dụng trong `landingContent.ts` + `public/landing/` trước khi công bố.
+
 ## Giai đoạn 2 – Shop & tổng kết kỳ
 Shop đổi quà, phát quà ở buổi tổng kết, Personal Journey, Dashboard cơ bản, thông báo trong app + email.
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1000" width="960" height="1000" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="100" y1="0" x2="850" y2="1000" gradientUnits="userSpaceOnUse"><stop stop-color="#40165a"/><stop offset="1" stop-color="#160d22"/></linearGradient>
+    <linearGradient id="beam" x1="500" y1="0" x2="500" y2="750" gradientUnits="userSpaceOnUse"><stop stop-color="#d7a9f2" stop-opacity=".42"/><stop offset="1" stop-color="#b375de" stop-opacity="0"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="530" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop stop-color="#401d58"/><stop offset="1" stop-color="#160d22"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h960v1000H0z"/>
+  <path d="M-30 177 390 66l630 150M-30 195 390 84l630 150M70 152v20m100-47v20m100-47v20m210-18v20m120 12v20m120 10v20m120 9v20" stroke="#b380d1" stroke-width="3" opacity=".5"/>
+  <path d="m190 145 25 5-20 32-29-4zM390 92l30 8-7 36-31-5zM637 153l27 8 6 35-29-8zM843 204l27 7 20 32-30-6z" fill="#dfb4f5"/>
+  <path d="m180 170-340 560h650L200 170zM400 120 160 750h730L420 120zM655 180 410 710h720L670 180z" fill="url(#beam)"/>
+  <path d="M155 340h650v274H155z" stroke="#8b4bb5" stroke-width="2"/>
+  <path d="M180 365h600v226H180z" fill="#7e00b2" opacity=".45"/>
+  <path d="m230 510 107-109 103 109 107-109 106 109 81-83" stroke="#dab3ed" stroke-width="3"/>
+  <path d="M0 615 480 520l480 95v385H0z" fill="url(#floor)"/>
+  <path d="m480 520-110 480m110-480 170 480m-170-480 480 315M0 835l480-315M0 708h960M0 815h960M0 958h960" stroke="#a065bd" stroke-width="1" opacity=".25"/>
+  <path d="M94 579h772v35H94z" fill="#a778c4"/><path d="M94 614h772v25H94z" fill="#382047"/>
+  <g fill="#170d21" stroke="#c79edf" stroke-width="2">
+    <circle cx="293" cy="507" r="22"/><path d="M264 543q29-20 58 0l16 84h-86z"/><path d="m273 625-9 82m46-82 13 82M267 555l-44-18m92 17 40-45"/>
+    <circle cx="473" cy="484" r="23"/><path d="M444 521q30-18 59 0l14 95h-87z"/><path d="m447 615-12 84m54-84 15 84M445 537l-38 24m93-24 38-40"/>
+    <circle cx="679" cy="520" r="21"/><path d="M651 556q27-18 55 0l14 80h-82z"/><path d="m653 636-12 67m50-67 15 67m-51-139-41-21m86 20 40-38"/>
+  </g>
+  <path d="M790 473v139m-19-139h38m-19 139-30 23m30-23 30 23" stroke="#d3b0e7" stroke-width="4"/>
+  <path d="M93 430h52v149H93zM826 430h52v149h-52z" fill="#1b1026" stroke="#8b66a1" stroke-width="2"/>
+  <circle cx="119" cy="478" r="16" stroke="#8b66a1"/><circle cx="852" cy="478" r="16" stroke="#8b66a1"/>
+  <path d="m85 298 12-18m651 30 18 10M400 245l8 17m-89 97-15-8m261-32 13-13m-59 114 9 13" stroke="#dab3ed" stroke-width="4"/>
+</svg>
