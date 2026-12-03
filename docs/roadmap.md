@@ -54,7 +54,8 @@ Chốt 01/12: SePay, giữ chỗ 15 phút, tiền đến sau khi hết hạn →
 Phạm vi chi tiết và các câu cần hỏi: `docs/handoff.md`, mục "Kế hoạch Bài 19 + 20".
 
 - [x] Event Proposal: member nộp đề xuất, BCN duyệt / từ chối / yêu cầu sửa, duyệt → tạo Event nháp (Bài 19, #95, 03/12)
-- [x] Tuyển CTV đợt đầu: HR tạo đợt tuyển, form ứng tuyển công khai cho khách, HR xem/lọc/đổi trạng thái đơn, xuất CSV, Trưởng/Phó ban xem đơn vào ban mình (Bài 20, nhánh `feat/recruitment`, 03/12)
+- [x] Tuyển CTV đợt đầu: HR tạo đợt tuyển, form ứng tuyển công khai cho khách, HR xem/lọc/đổi trạng thái đơn, xuất CSV, Trưởng/Phó ban xem đơn vào ban mình (Bài 20, #97, 03/12)
+- [x] Trang "Các ban": BCN tạo/sửa ban, HR gán/chuyển/rút thành viên + đổi chức vụ (nhánh `feat/department-management`, 03/12)
 - [ ] Tuyển CTV phần sau: duyệt ứng viên → tạo tài khoản CTV + gán ban, email kết quả
 
 Không làm: Awards / danh hiệu (chốt 03/12). Để sau, làm khi cần: Ticket.
